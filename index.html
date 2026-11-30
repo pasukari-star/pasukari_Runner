@@ -137,16 +137,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .graph-box{border:1px solid var(--line2);border-radius:14px;padding:12px 14px 10px;background:linear-gradient(180deg,#fbfdff,#fff);min-width:0}
 .graph-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px}
 .graph-title{font-size:13px;font-weight:800;color:var(--sub)}
-.graph-total{font-family:'Plus Jakarta Sans','Noto Sans JP',sans-serif;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
-#production-total{color:var(--sky)}#repaint-total{color:var(--rose)}
+.graph-total{font-family:'Plus Jakarta Sans','Noto Sans JP',sans-serif;font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;padding:3px 12px;border-radius:999px;background:#f1f5f9}
+#production-total{color:var(--sky);background:rgba(14,165,233,.10)}#repaint-total{color:var(--rose);background:rgba(225,29,72,.09)}
 .chart-box{position:relative;min-height:170px}
 .ch-print{display:none}
 .svg-chart{width:100%;height:auto;display:block}
 .svg-chart text{font-family:'Plus Jakarta Sans','Noto Sans JP',sans-serif}
-.graph-foot{font-size:11.5px;color:var(--muted);margin-top:4px;font-variant-numeric:tabular-nums}
+.graph-foot{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-variant-numeric:tabular-nums}.kpi{display:inline-flex;align-items:baseline;gap:5px;padding:4px 10px;border-radius:999px;background:#f1f5f9;font-size:11px;color:var(--muted);white-space:nowrap}.kpi i{font-style:normal;font-weight:700}.kpi b{font-size:13px;font-weight:800;color:var(--ink,#0f1f33)}.kpi small{font-size:10.5px}.kpi-empty{font-size:11.5px;color:var(--muted);font-weight:700}.kpi-empty.ok{color:#059669}
 .graph-note{font-size:10px;color:var(--muted);margin-top:2px}
 .tip{position:absolute;z-index:5;transform:translateX(-50%);display:flex;gap:8px;align-items:baseline;padding:5px 10px;border-radius:9px;background:#0f172a;color:#fff;font-size:11px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;box-shadow:0 8px 20px rgba(15,23,42,.28)}
-.tip.on{opacity:1}.tip b{font-size:13px}
+.tip.on{opacity:1}.tip b{font-size:13px}.tip em{font-style:normal;font-size:10.5px;font-weight:800;padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.14)}.tip em.up{color:#86efac}.tip em.dn{color:#fca5a5}
 
 /* Cause ranking */
 .causes{display:flex;flex-direction:column;gap:12px}
@@ -533,7 +533,7 @@ td.empty{padding:28px 12px}
   .graph-title,.graph-total{font-size:6.5px}
   .chart-box{min-height:0}
   .ch-screen{display:none!important}.ch-print{display:block!important}
-  .graph-foot{font-size:5.3px;margin-top:0}.graph-note{font-size:5px}
+  .graph-foot{font-size:5.3px;margin-top:1px;gap:2px}.kpi{padding:0 3px;font-size:5.3px;gap:2px}.kpi b{font-size:5.6px}.kpi small{font-size:4.8px}.kpi-empty{font-size:5.3px}.graph-total{padding:0 4px;font-size:6.5px}.graph-note{font-size:5px}
   .causes{gap:3px}
   .cause-top{font-size:6.2px;margin-bottom:1px}
   .rank{width:11px;height:11px;font-size:6px;border-radius:2px}
@@ -813,7 +813,8 @@ const uf=u=>{const v=unitFactors[u];return typeof v==='number'&&v>0?v:1};
 /* 製品別サイズ係数（登録アプリと同じ）：基準 OW2の1台＝1.0。優先順＝手動 ＞ 自動(登録アプリで保存された全期間ベースの値) ＞ 単位係数。
    自動係数は登録アプリの「📐換算係数設定」で保存した時点の値(settings/config.pfSnap)を読み取り専用で使う */
 let pfManual=new Map(),pfSnap=new Map(),pfSnapCv=new Map(),pfBaseKg=0,pfAutoOn=true;
-const normName=n=>String(n||'').normalize('NFKC').toLowerCase().replace(/[\s\u3000_\-‐‑–—\/／・.．,，:：;；'"`´~〜()（）\[\]［］【】{}｛｝]/g,'').trim();
+/* 品名の照合用キー。記号・空白は無視するが、数字に挟まれた「.」「-」は残す（233-3.7 と 233-37 を別の品として扱うため） */
+const normName=n=>String(n||'').normalize('NFKC').toLowerCase().replace(/[‐‑–—−]/g,'-').replace(/[\s\u3000_\/／・,，:：;；'"`´~〜()（）\[\]［］【】{}｛｝]/g,'').replace(/[.\-]/g,(m,o,str)=>/\d/.test(str[o-1]||'')&&/\d/.test(str[o+1]||'')?m:'').trim();
 function pfInfo(name,unit){
   const u=unit||'台',k=normName(name)+'|'+u;
   if(pfManual.has(k))return{f:pfManual.get(k),src:'manual'};
@@ -1535,65 +1536,58 @@ function smoothPath(pts){
   return d;
 }
 const HALO='paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round';
-function chartSVG(kind,b,key,o){
-  const W=o.W,H=o.H,pr=!!o.print,n=b.length,uid='c'+(++GID),two=n<=8;
-  const PL=pr?26:32,PR=10,PT=24,PB=two?38:27,iw=W-PL-PR,ih=H-PT-PB,bw=iw/n;
-  const vals=b.map(x=>Number(x[key])||0),mx=Math.max(0,...vals),sc=niceScale(mx),max=sc.max;
-  const X=i=>PL+bw*(i+.5),Y=v=>PT+ih-(v/max)*ih,base=PT+ih;
-  const xs=vals.map((_,i)=>X(i)),ys=vals.map(v=>Y(v));
-  const c1=o.c1,c2=o.c2;
-  let peak=-1;vals.forEach((v,i)=>{if(v>0&&(peak<0||v>vals[peak]))peak=i});
-  let s=`<defs><linearGradient id="${uid}a" gradientUnits="userSpaceOnUse" x1="0" y1="${PT}" x2="0" y2="${base}"><stop offset="0" stop-color="${c1}" stop-opacity=".34"/><stop offset="1" stop-color="${c1}" stop-opacity="0"/></linearGradient>`+
-    `<linearGradient id="${uid}l" gradientUnits="userSpaceOnUse" x1="${PL}" y1="0" x2="${W-PR}" y2="0"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>`+
-    `<linearGradient id="${uid}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
-  b.forEach((x,i)=>{if(x.wk)s+=`<rect x="${(PL+bw*i).toFixed(1)}" y="${PT}" width="${bw.toFixed(1)}" height="${ih}" fill="#eef2f7"/>`});
-  for(let v=0;v<=max+1e-9;v+=sc.step){const y=Y(v);s+=`<line x1="${PL}" x2="${W-PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v===0?'#94a3b8':'#d9e2ec'}" stroke-width="${v===0?1.2:1}" ${v===0?'':'stroke-dasharray="3 4"'}/><text x="${PL-6}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="10" fill="#64748b">${v}</text>`}
-  const label=(i,v)=>{const fv=Number(v).toLocaleString(undefined,{maximumFractionDigits:o.fraction??0});return `<text x="${xs[i].toFixed(1)}" y="${(ys[i]-(kind==='area'?11:6)).toFixed(1)}" text-anchor="middle" font-size="${pr?10:11}" font-weight="800" fill="#0f1f33" style="${HALO}">${fv}</text>`;};
-  if(kind==='area'){
-    const act=vals.filter(v=>v>0);
-    if(o.avg&&act.length>=2){
-      const av=act.reduce((a,c)=>a+c,0)/act.length,y=Y(av),txt=`平均 ${Number(av).toLocaleString(undefined,{maximumFractionDigits:o.fraction??0})}`,tw=[...txt].reduce((a,c)=>a+(c.charCodeAt(0)>255?10:5.6),4);
-      /* 平均ラベルは折れ線・数値ラベルに重ならない位置（右上→左上→右下→左下）を選ぶ */
-      const lb=vals.map((v,i)=>v>0&&(two||i===peak)?[xs[i]-String(v.toLocaleString()).length*3.6-3,ys[i]-21,xs[i]+String(v.toLocaleString()).length*3.6+3,ys[i]-8]:null).filter(Boolean);
-      const hit=k=>lb.some(r=>k.x1<r[2]&&k.x2>r[0]&&k.y1<r[3]&&k.y2>r[1])||xs.slice(0,-1).some((x,i)=>{for(let t=0;t<=1;t+=.05){const px=x+(xs[i+1]-x)*t,py=ys[i]+(ys[i+1]-ys[i])*t;if(px>k.x1-3&&px<k.x2+3&&py>k.y1-3&&py<k.y2+3)return true}return false});
-      const R=W-PR-2,L=PL+3,cand=[{x1:R-tw,x2:R,y1:y-14,y2:y-3,an:'end',tx:R,ty:y-5},{x1:L,x2:L+tw,y1:y-14,y2:y-3,an:'start',tx:L,ty:y-5},{x1:R-tw,x2:R,y1:y+3,y2:y+15,an:'end',tx:R,ty:y+13},{x1:L,x2:L+tw,y1:y+3,y2:y+15,an:'start',tx:L,ty:y+13}];
-      const c=cand.find(k=>k.y2<=base-1&&!hit(k))||cand[0];
-      s+=`<line x1="${PL}" x2="${W-PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#f59e0b" stroke-width="1.3" stroke-dasharray="5 4"/><text x="${c.tx.toFixed(1)}" y="${c.ty.toFixed(1)}" text-anchor="${c.an}" font-size="10" font-weight="700" fill="#b45309" style="${HALO}">${txt}</text>`
-    }
-    if(n>1){
-      const d=smoothPath(xs.map((x,i)=>[x,ys[i]]));
-      s+=`<path d="${d} L${xs[n-1].toFixed(1)},${base} L${xs[0].toFixed(1)},${base} Z" fill="url(#${uid}a)"/>`;
-      s+=`<path d="${d}" fill="none" stroke="url(#${uid}l)" stroke-opacity=".16" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
-      s+=`<path d="${d}" fill="none" stroke="url(#${uid}l)" stroke-width="${pr?2.6:3}" stroke-linecap="round" stroke-linejoin="round"/>`;
-    }
-    const dots=n<=16;
-    vals.forEach((v,i)=>{
-      if(i===peak)s+=`<circle cx="${xs[i].toFixed(1)}" cy="${ys[i].toFixed(1)}" r="9" fill="${c2}" opacity=".16"/><circle cx="${xs[i].toFixed(1)}" cy="${ys[i].toFixed(1)}" r="5" fill="${c2}" stroke="#fff" stroke-width="2"/>`;
-      else if(dots)s+=v>0?`<circle cx="${xs[i].toFixed(1)}" cy="${ys[i].toFixed(1)}" r="3.6" fill="#fff" stroke="${c2}" stroke-width="2"/>`:`<circle cx="${xs[i].toFixed(1)}" cy="${ys[i].toFixed(1)}" r="2.4" fill="#cbd5e1"/>`;
-    });
-    vals.forEach((v,i)=>{if(v>0&&(two||i===peak))s+=label(i,v.toLocaleString())});
-  }else{
-    const w=Math.max(3,Math.min(30,bw*(n<=12?.5:.62)));
-    vals.forEach((v,i)=>{
-      const x=xs[i]-w/2;
-      if(v>0){const h=Math.max(3,ih*v/max),y=base-h,rr=Math.min(w/2,6,h);s+=`<path d="M${x.toFixed(1)},${base} V${(y+rr).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(x+rr).toFixed(1)},${y.toFixed(1)} H${(x+w-rr).toFixed(1)} Q${(x+w).toFixed(1)},${y.toFixed(1)} ${(x+w).toFixed(1)},${(y+rr).toFixed(1)} V${base} Z" fill="url(#${uid}b)"/>`;ys[i]=y}
-      else s+=`<rect x="${x.toFixed(1)}" y="${base-2}" width="${w.toFixed(1)}" height="2" rx="1" fill="#dbe3ee"/>`;
-    });
-    vals.forEach((v,i)=>{if(v>0&&(n<=16||i===peak))s+=label(i,v)});
+/* ---------- 棒グラフ（見やすさ重視の新デザイン） ----------
+   ・日々の数量は「棒」で表示（曲線補間による“0の日に谷ができる”誤解を無くす）
+   ・最大の日は濃色＋数値バッジ、平均は右端のラベル付き点線、土日は薄い帯、0の日は小さな目印
+   ・マウス/タップで該当日の列を強調し、平均との差を吹き出しに表示 */
+function barsChart(b,vals,o){
+  const W=o.W,H=o.H,pr=!!o.print,n=b.length,uid='bc'+(++GID),few=n<=8,fr=o.fraction||0;
+  const fmt=v=>Number(v).toLocaleString('ja-JP',{maximumFractionDigits:fr||(Number.isInteger(v)?0:1)});
+  const mx=Math.max(0,...vals),sc=niceScale(mx),max=sc.max,act=vals.filter(v=>v>0),av=act.length?act.reduce((a,c)=>a+c,0)/act.length:0,showAvg=!!o.avg&&act.length>=2;
+  const PL=pr?24:32,PR=showAvg?(pr?38:54):10,PT=pr?18:26,PB=few?(pr?30:40):28,iw=W-PL-PR,ih=H-PT-PB,bw=n?iw/n:iw,base=PT+ih;
+  const X=i=>PL+bw*(i+.5),Y=v=>PT+ih-(v/max)*ih,xs=vals.map((_,i)=>X(i)),ys=vals.map(v=>Y(v));
+  const c1=o.c1,c2=o.c2;let peak=-1;vals.forEach((v,i)=>{if(v>0&&(peak<0||v>vals[peak]))peak=i});
+  let s=`<defs><linearGradient id="${uid}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}" stop-opacity=".85"/></linearGradient>`+
+    `<linearGradient id="${uid}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}" stop-opacity=".5"/><stop offset="1" stop-color="${c2}" stop-opacity=".42"/></linearGradient>`+
+    `<linearGradient id="${uid}p" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient></defs>`;
+  b.forEach((x,i)=>{if(x.wk)s+=`<rect x="${(PL+bw*i).toFixed(1)}" y="${PT}" width="${bw.toFixed(1)}" height="${ih}" fill="#f3f6fb"/>`});
+  for(let v=0;v<=max+1e-9;v+=sc.step){const y=Y(v);s+=`<line x1="${PL}" x2="${W-PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${v===0?'#cbd5e1':'#e6ecf4'}" stroke-width="${v===0?1.4:1}"/><text x="${PL-7}" y="${(y+3.5).toFixed(1)}" text-anchor="end" font-size="${pr?9:10}" fill="#94a3b8" font-weight="600">${Math.round(v*10)/10}</text>`}
+  const w=Math.max(3,Math.min(44,bw*(n<=8?.5:n<=16?.58:.7))),all=bw>=(pr?15:19)||n<=16;
+  vals.forEach((v,i)=>{
+    const x=xs[i]-w/2;
+    if(v>0){
+      const h=Math.max(4,ih*v/max),y=base-h,rr=Math.min(w/2,7,h);ys[i]=y;
+      const fill=i===peak?`url(#${uid}p)`:b[i].wk?`url(#${uid}w)`:`url(#${uid}n)`;
+      s+=`<path d="M${x.toFixed(1)},${base} V${(y+rr).toFixed(1)} Q${x.toFixed(1)},${y.toFixed(1)} ${(x+rr).toFixed(1)},${y.toFixed(1)} H${(x+w-rr).toFixed(1)} Q${(x+w).toFixed(1)},${y.toFixed(1)} ${(x+w).toFixed(1)},${(y+rr).toFixed(1)} V${base} Z" fill="${fill}"${i===peak?` stroke="${c2}" stroke-width="1"`:''}/>`;
+      if(i===peak)s+=`<rect x="${(x-3).toFixed(1)}" y="${(y-3).toFixed(1)}" width="${(w+6).toFixed(1)}" height="${(h+3).toFixed(1)}" rx="${Math.min(9,(w+6)/2).toFixed(1)}" fill="${c2}" opacity=".10"/>`;
+    }else s+=`<rect x="${(xs[i]-Math.min(w,10)/2).toFixed(1)}" y="${base-2.5}" width="${Math.min(w,10).toFixed(1)}" height="2.5" rx="1.25" fill="#d5deea"/>`;
+  });
+  if(showAvg){
+    const y=Y(av),txt=`平均 ${fmt(av)}`,tw=Math.max(34,[...txt].reduce((a,c)=>a+(c.charCodeAt(0)>255?10.5:6),12));
+    s+=`<line x1="${PL}" x2="${W-PR}" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#f59e0b" stroke-width="1.5" stroke-dasharray="6 4"/>`+
+       `<rect x="${(W-PR+3).toFixed(1)}" y="${(y-9).toFixed(1)}" width="${Math.min(tw,PR-3).toFixed(1)}" height="18" rx="9" fill="#fff7e6" stroke="#f59e0b" stroke-width="1"/>`+
+       `<text x="${(W-PR+3+Math.min(tw,PR-3)/2).toFixed(1)}" y="${(y+3.6).toFixed(1)}" text-anchor="middle" font-size="${pr?8.5:9.5}" font-weight="800" fill="#b45309">${txt}</text>`;
   }
-  const step=n<=14?1:Math.ceil(n/7),dowCol=d=>d===0?'#e11d48':d===6?'#0284c7':'#64748b';
+  vals.forEach((v,i)=>{
+    if(!(v>0))return;const isP=i===peak;if(!(isP||all))return;
+    const t=fmt(v),tw=t.length*(pr?5.4:6.4)+(isP?12:0),y=ys[i]-(isP?10:6);
+    if(isP&&n>1)s+=`<rect x="${(xs[i]-tw/2).toFixed(1)}" y="${(y-11).toFixed(1)}" width="${tw.toFixed(1)}" height="${pr?14:16}" rx="${pr?7:8}" fill="${c2}"/><text x="${xs[i].toFixed(1)}" y="${(y+(pr?-0.8:0.4)).toFixed(1)}" text-anchor="middle" font-size="${pr?9:11}" font-weight="800" fill="#fff">${t}</text>`;
+    else s+=`<text x="${xs[i].toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle" font-size="${pr?9:11}" font-weight="800" fill="#1e293b" style="${HALO}">${t}</text>`;
+  });
+  const lw=Math.max(0,...b.map(x=>[...String(x.label)].reduce((a,c)=>a+(c.charCodeAt(0)>255?10:5.8),0))),step=few?(n<=14?1:Math.ceil(n/7)):Math.max(1,Math.ceil(n/Math.max(2,Math.floor(iw/(lw+12))))),dowCol=d=>d===0?'#e11d48':d===6?'#0284c7':'#64748b';
   b.forEach((x,i)=>{
     if(!(i%step===0||(i===n-1&&(n-1)%step>=Math.ceil(step/2))))return;
-    s+=`<text x="${xs[i].toFixed(1)}" y="${base+15}" text-anchor="middle" font-size="10" fill="${dowCol(x.dow)}" font-weight="${two?700:500}">${esc(x.label)}</text>`;
-    if(two&&x.sub)s+=`<text x="${xs[i].toFixed(1)}" y="${base+28}" text-anchor="middle" font-size="9.5" fill="${dowCol(x.dow)}">${esc(x.sub)}</text>`;
+    s+=`<text x="${xs[i].toFixed(1)}" y="${base+15}" text-anchor="middle" font-size="${pr?9:10.5}" fill="${dowCol(x.dow)}" font-weight="${few?700:600}">${esc(x.label)}</text>`;
+    if(few&&x.sub)s+=`<text x="${xs[i].toFixed(1)}" y="${base+28}" text-anchor="middle" font-size="${pr?8.5:10}" fill="${dowCol(x.dow)}" opacity=".85">${esc(x.sub)}</text>`;
   });
   if(mx===0)s+=`<text x="${(PL+iw/2).toFixed(1)}" y="${(PT+ih/2).toFixed(1)}" text-anchor="middle" font-size="12" fill="#94a3b8">${esc(o.empty)}</text>`;
   if(!pr){
-    s+=`<line class="guide" x1="0" x2="0" y1="${PT}" y2="${base}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`;
-    b.forEach((x,i)=>{s+=`<rect class="hit" data-i="${i}" x="${(PL+bw*i).toFixed(1)}" y="${PT-6}" width="${bw.toFixed(1)}" height="${ih+6}" fill="transparent"/>`});
+    s+=`<rect class="guide" x="0" y="${PT}" width="${bw.toFixed(1)}" height="${ih}" rx="6" fill="${c1}" opacity=".10" visibility="hidden"/>`;
+    b.forEach((x,i)=>{s+=`<rect class="hit" data-i="${i}" x="${(PL+bw*i).toFixed(1)}" y="${PT-8}" width="${bw.toFixed(1)}" height="${ih+8}" fill="transparent"/>`});
   }
-  return{svg:`<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${s}</svg>`,xs,ys};
+  return{svg:`<svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.label)}">${s}</svg>`,xs,ys,bw,av};
 }
+function chartSVG(kind,b,key,o){return barsChart(b,b.map(x=>Number(x[key])||0),o)}
 
 let isTipDelegated = false;
 function initTipDelegation(){
@@ -1606,7 +1600,8 @@ function initTipDelegation(){
     if(!h||!m||!tip||!svg) return hideTip(box);
     
     const i = +h.getAttribute('data-i'), it = m.items[i], k = svg.getBoundingClientRect().width/m.W;
-    tip.innerHTML=`<span>${esc(it.tip)}</span><b>${(Number(it[m.key])||0).toLocaleString(undefined,{maximumFractionDigits:m.fraction??0})}${m.unit}</b>`;
+    const tv=Number(it[m.key])||0,vs=m.av>0&&tv>0?Math.round((tv/m.av-1)*100):null;
+    tip.innerHTML=`<span>${esc(it.tip)}</span><b>${tv.toLocaleString(undefined,{maximumFractionDigits:m.fraction??0})}${m.unit}</b>`+(vs===null?'':`<em class="${vs>=0?'up':'dn'}">平均比 ${vs>=0?'+':''}${vs}%</em>`);
     tip.classList.add('on');
     
     const bwid = box.clientWidth, tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -1624,7 +1619,7 @@ function initTipDelegation(){
     tip.style.top = Math.max(2, m.ys[i]*k - th - 12) + 'px';
     
     const g = svg.querySelector('.guide');
-    if(g){ g.setAttribute('x1', m.xs[i]); g.setAttribute('x2', m.xs[i]); g.setAttribute('visibility', 'visible'); }
+    if(g){ g.setAttribute('x', m.xs[i]-m.bw/2); g.setAttribute('width', m.bw); g.setAttribute('visibility', 'visible'); }
   };
   
   ['pointerover','pointermove','pointerdown'].forEach(t => document.addEventListener(t, show));
@@ -1634,7 +1629,7 @@ function mountChart(box,kind,b,key,unit,o){
   const w=Math.round(box.clientWidth||520),W=Math.max(260,Math.min(720,w)),H=Math.round(Math.max(170,Math.min(240,W*.42)));
   const a=chartSVG(kind,b,key,{...o,W,H,print:false}),p=chartSVG(kind,b,key,{...o,W:372,H:150,print:true});
   box.innerHTML=`<div class="ch-screen">${a.svg}</div><div class="ch-print">${p.svg}</div><div class="tip"></div>`;
-  box._m={W,xs:a.xs,ys:a.ys,items:b,key,unit,fraction:o.fraction??0};
+  box._m={W,xs:a.xs,ys:a.ys,items:b,key,unit,fraction:o.fraction??0,bw:a.bw,av:a.av};
   initTipDelegation();
 }
 
@@ -1675,9 +1670,10 @@ function renderTrend(rec,r){
   $('production-total').textContent='実質合計 '+rec.reduce((s,x)=>s+qtyConvOf(x),0).toLocaleString(undefined,{maximumFractionDigits:1})+'件';
   $('repaint-total').textContent='合計 '+tn+'件';
   const act=b.filter(x=>x.q>0),pk=act.slice().sort((x,y)=>y.q-x.q)[0];
-  $('production-foot').textContent=pk?`最大 ${pk.q.toLocaleString(undefined,{maximumFractionDigits:1})}件（${pk.tip}）／ 稼働${period==='year'?'月':period==='month'?'週':'日'}平均 ${(tq/act.length).toLocaleString(undefined,{maximumFractionDigits:1})}件`:'実績なし';
+  const kp=(l,v,s)=>`<span class="kpi"><i>${l}</i><b>${v}</b>${s?`<small>${s}</small>`:''}</span>`,f1=v=>v.toLocaleString(undefined,{maximumFractionDigits:1});
+  $('production-foot').innerHTML=pk?kp('最大',f1(pk.q)+'件',esc(pk.tip))+kp('稼働'+(period==='year'?'月':period==='month'?'週':'日')+'平均',f1(tq/act.length)+'件','')+kp('稼働',act.length+(period==='year'?'か月':period==='month'?'週':'日'),''):'<span class="kpi-empty">この期間の実績はありません</span>';
   const ng=b.filter(x=>x.ng>0),pn=ng.slice().sort((x,y)=>y.ng-x.ng)[0];
-  $('repaint-foot').textContent=pn?`発生 ${ng.length}${period==='year'?'か月':period==='month'?'週':'日'} ／ 最多 ${pn.ng}件（${pn.tip}） ／ 平均 ${Math.round(tn/Math.max(1,ng.length))}件`:'再塗装の発生なし';
+  $('repaint-foot').innerHTML=pn?kp('最多',pn.ng+'件',esc(pn.tip))+kp('発生',ng.length+(period==='year'?'か月':period==='month'?'週':'日'),'')+kp('発生'+(period==='year'?'月':period==='month'?'週':'日')+'平均',f1(tn/Math.max(1,ng.length))+'件',''):'<span class="kpi-empty ok">✓ この期間の再塗装はありません</span>';
 }
 if('ResizeObserver' in window){
   let lw=0;
