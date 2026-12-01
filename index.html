@@ -83,7 +83,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .status:not(.err) .retry{display:none}
 
 /* KPI */
-.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:14px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px}
 .card{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px 15px 22px;box-shadow:var(--shadow)}
 .card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--sky)}
 .card.c-paint::before{background:var(--indigo)}.card.c-ng::before{background:var(--rose)}.card.c-rate::before{background:var(--green)}
@@ -341,7 +341,7 @@ td.empty{padding:28px 12px}
 
 /* Tablet / mobile */
 @media(max-width:1100px){
-  .cards{grid-template-columns:repeat(2,1fr)}
+  .cards{grid-template-columns:repeat(3,1fr)}
   .row-b,.trend-graphs{grid-template-columns:1fr}
 }
 @media screen and (max-width:700px){
@@ -486,11 +486,11 @@ td.empty{padding:28px 12px}
 /* A4 print */
 @media print{
   /* A4 portrait: compact dashboard/report layout with no forced blank pages. */
-  @page{size:A4 portrait;margin:9mm 9mm}
+  @page{margin:7mm}
   *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   html,body{background:#fff!important}
   body{padding:0;font-size:8px;line-height:1.25;color:#111827}
-  .wrap{max-width:none;width:100%}
+  .wrap{max-width:none;width:100%;zoom:var(--pz,1)}
   .no-print,.modal,.toast,.status,.periodbar,.more,.tip{display:none!important}
   .print-only{display:block}
 
@@ -501,7 +501,7 @@ td.empty{padding:28px 12px}
   .print-head h1{font-size:13px;line-height:1.2;margin:0}
   .print-head p{margin:1px 0 0;font-size:6.8px;color:#475569}
 
-  .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:4px;align-items:stretch}
+  .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:4px;align-items:stretch}
   .card,.section{box-shadow:none;border:1px solid #cbd5e1;border-radius:4px}
   .card{padding:6px 6px 5px;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;gap:1px;overflow:visible}
   .card::before{width:3px;bottom:2px;top:2px;border-radius:2px}
@@ -657,6 +657,71 @@ td.empty{padding:28px 12px}
   body[data-print-density="xl"] #records-section,body[data-print-density="xl"] .ng-detail-section{zoom:.86}
   body[data-print-density="xl"] #tochaku-section{zoom:.9}
 }
+
+/* 期間ナビ・塗着率サマリー */
+.pnav{display:inline-flex;align-items:center;gap:6px;margin-top:8px;background:#eef2ff;border-radius:999px;padding:3px}
+.pnav[hidden]{display:none}
+.pnav button{border:0;background:#fff;color:#3730a3;width:34px;height:30px;border-radius:999px;font-weight:800;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.1);font-size:13px}.pnav button:disabled{opacity:.35;cursor:default}
+.pnav span{min-width:76px;text-align:center;font-weight:800;font-size:13px;color:#3730a3}
+.tk-sum{margin:2px 0 12px;padding:10px 12px;border:1px solid #d1fae5;background:linear-gradient(135deg,#f0fdf4,#fff);border-radius:12px}
+.tk-sh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;font-size:12px;font-weight:800;color:#065f46}
+.tk-sh .sg{margin-left:auto;display:flex;gap:3px;background:#e2e8f0;padding:3px;border-radius:9px}.tk-sh .sg button{border:0;background:transparent;padding:4px 10px;border-radius:7px;font-weight:700;font-size:11px;color:#64748b;cursor:pointer}.tk-sh .sg button.on{background:#fff;color:#047857;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tk-g{display:grid;grid-template-columns:1.2fr 1fr 1fr 1fr;gap:8px}
+.tk-t{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:8px 10px;min-width:0}.tk-t i{font-style:normal;font-size:10.5px;color:#64748b;font-weight:700}.tk-t b{display:block;font-size:20px;font-weight:800;color:#047857;line-height:1.25}.tk-t b span{font-size:12px;margin-left:2px}.tk-t b.s{font-size:14px;color:#0f1f33}.tk-t small{display:block;font-size:10px;color:#64748b}
+.tk-em{padding:10px;text-align:center;color:#64748b;font-size:12px}
+@media(max-width:800px){.tk-g{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){
+  .cards{grid-template-columns:1fr 1fr;gap:8px}.cards .card:first-child{grid-column:1/-1}
+  .cards .card{padding:11px 10px 10px 14px}.metric{font-size:24px}.metric-compare{font-size:13px;white-space:normal;line-height:1.3}
+  .conversion-note{font-size:10px;line-height:1.5}
+  .pb-row{flex-direction:column;align-items:stretch;gap:8px}.pnav{align-self:flex-start}
+  .tk-g{grid-template-columns:1fr 1fr}
+}
+@media print{#tochaku-section,#rate-warning-box{display:none!important}.pnav,.tk-sh .sg{display:none!important}.tk-sum{padding:3px 5px;margin:0 0 3px;border-radius:3px}.tk-sh{font-size:6.5px;margin-bottom:2px}.tk-g{gap:3px}.tk-t{padding:2px 4px;border-radius:3px}.tk-t i{font-size:5.5px}.tk-t b{font-size:9px}.tk-t b.s{font-size:7px}.tk-t small{font-size:5px}.tk-t b span{font-size:6px}}
+
+@media print{.conv-det,.conversion-note{display:none!important}.stack{gap:3px!important}.section{padding:3px 5px!important}.print-head{margin-bottom:3px!important}.cards{margin-bottom:3px!important}.cards .card{min-height:0!important;padding:4px 6px 3px!important}.metric{font-size:17px!important}.section-head{margin-bottom:2px!important}.row-b{gap:3px!important}.graph-foot{display:none!important}.muted{display:none!important}#repaint-note{display:none!important}}
+/* 画面の整え */
+.conversion-note{display:none}
+.conv-det{margin:0 0 14px;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;color:#9a3412;font-size:12px;line-height:1.6}
+.conv-det summary{cursor:pointer;padding:7px 12px;font-weight:800;list-style:none}.conv-det summary::-webkit-details-marker{display:none}
+.conv-det>div{padding:0 12px 10px;font-weight:600}
+.paper{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--sub)}
+.paper select{height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:0 8px;font-size:12px;font-weight:700;color:#0f1f33}
+.actions{align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.periodbar .pb-row{display:flex;align-items:center;gap:10px 14px;justify-content:flex-start}
+.periodbar .pb-row .pnav{margin-top:0}
+.periodbar .period-info{margin-left:auto;text-align:right}
+.periodbar .loadbar{margin-top:6px}
+.status{margin-bottom:12px}
+@media(max-width:700px){
+  .periodbar{position:static;padding-top:6px;padding-bottom:6px;margin-bottom:10px}
+  .periodbar .pb-row{display:grid;grid-template-columns:auto 1fr;gap:8px 10px}
+  .periodbar .pb-row .seg{grid-column:1/-1}
+  .periodbar .pb-row{display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .periodbar .pnav{width:100%;box-sizing:border-box;justify-content:space-between}
+  .periodbar .pnav span{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.25}
+  .pnav span small{font-size:10.5px;font-weight:700;color:#6366f1}
+  .periodbar[data-nav="1"] .period-info{display:none}
+  .periodbar .period-info{text-align:center;font-size:12px;width:100%}
+  .periodbar .loadbar{margin-top:8px;justify-content:center}.periodbar .loadbar .btn{width:100%;justify-content:center}.periodbar .load-summary{display:none}
+  .status{justify-content:center;text-align:center}
+  .header .brand{flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center}.header .brand h1,.header .brand p{text-align:center}
+  .periodbar .seg{background:transparent;box-shadow:none;padding:0;gap:6px;display:grid;grid-template-columns:repeat(5,1fr)}
+  .periodbar .seg button{background:#fff;border-radius:12px;box-shadow:0 2px 6px rgba(15,31,51,.08);padding:10px 2px;font-size:13px;min-width:0}
+  .periodbar .seg button.active{background:linear-gradient(135deg,#3b82f6,#4f46e5);color:#fff}
+  .cards .card{text-align:center;display:flex;flex-direction:column;align-items:center;padding:16px 10px 14px}
+  .cards .card::before{left:12px;right:12px;top:0;bottom:auto;width:auto;height:4px;border-radius:0 0 4px 4px}
+  .cards .card:first-child{grid-column:auto}
+  .cards .card.c-paint{order:3;grid-column:1/-1}
+  .cards .metric-sub,.cards .metric-sub2,.cards .metric-compare{text-align:center}
+  .conv-det summary{text-align:center}
+  .status{padding:7px 12px;margin-bottom:10px}.status .note{display:none}
+  .paper{width:100%}.paper select{flex:1;min-width:0}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.actions .btn{min-width:0}.paper{grid-column:1/-1;order:3}
+  .cards{margin-bottom:10px}
+  .conv-det{margin-bottom:10px;font-size:11px}
+  .section{padding:12px}
+}
 </style>
 
 </head>
@@ -673,6 +738,9 @@ td.empty{padding:28px 12px}
   </div>
   <div class="actions">
     <button class="btn green" onclick="openExport()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>CSV / Excel</button>
+    <label class="paper no-print"><span>用紙</span><select id="paper-sel" onchange="setPaper(this.value)" aria-label="印刷する用紙サイズ">
+      <option value="a4p">A4 縦</option><option value="a4l">A4 横</option><option value="a3p">A3 縦</option><option value="a3l">A3 横</option><option value="b5p">B5 縦</option><option value="b4p">B4 縦</option><option value="b4l">B4 横</option><option value="lp">Letter 縦</option><option value="auto">自動（ブラウザ設定）</option>
+    </select></label>
     <button class="btn" onclick="printSummary()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v7H6z"/></svg>印刷・PDF</button>
   </div>
 </header>
@@ -681,11 +749,12 @@ td.empty{padding:28px 12px}
   <div class="pb-row">
     <div class="seg" role="group" aria-label="表示期間">
       <button id="pd-lastweek" onclick="setPeriod('lastweek')" aria-pressed="false">先週</button>
-      <button id="pd-week" class="active" onclick="setPeriod('week')" aria-pressed="true">今週</button>
-      <button id="pd-pick" onclick="setPeriod('pick')" aria-pressed="false">週指定</button>
+      <button id="pd-week" class="active" onclick="setPeriod('week')" aria-pressed="true">週間</button>
       <button id="pd-month" onclick="setPeriod('month')" aria-pressed="false">月間</button>
       <button id="pd-year" onclick="setPeriod('year')" aria-pressed="false">年間</button>
+      <button id="pd-pick" onclick="setPeriod('pick')" aria-pressed="false">日付指定</button>
     </div>
+    <div class="pnav" id="pnav"><button type="button" id="pn-prev" onclick="navPeriod(-1)" aria-label="ひとつ前の期間へ">◀</button><span id="pn-label"></span><button type="button" id="pn-next" onclick="navPeriod(1)" aria-label="ひとつ後の期間へ">▶</button></div>
     <div class="period-info" id="period-label" aria-live="polite"></div>
   </div>
   <div class="weekbar" id="weekbar" hidden>
@@ -709,11 +778,12 @@ td.empty{padding:28px 12px}
   <div class="card"><div class="metric-label">実質総件数</div><div class="metric indigo" id="m-qty">0<small> 件</small></div><div class="metric-sub metric-compare muted" id="m-qty-sub"></div><div class="metric-sub2" id="m-qty-sub2"></div></div>
   <div class="card c-paint"><div class="metric-label">塗料使用量</div><div class="metric indigo" id="m-paint">0<small> kg</small></div><div class="metric-sub" id="m-paint-sub"></div></div>
   <div class="card c-ng"><div class="metric-label">実質再塗装率</div><div class="metric rose" id="m-ng">0<small> %</small></div><div class="metric-sub" id="m-ng-sub"></div><div class="metric-sub2 metric-compare rose" id="m-ng-sub2"></div></div>
-  <div class="card c-rate"><div class="metric-label">平均塗着率</div><div class="metric green" id="m-rate">0<small> %</small></div><div class="metric-sub" id="m-rate-sub"></div></div>
 </section>
 <div class="conversion-note"><b>実質換算について：</b>台・枚・個などの数量を、製品ごとのサイズ係数（基準：OW2の1台＝1.0。過去実績から自動算出、算出できない品は手動係数または単位係数）で換算した集計値です。大きい品は重く、小さい品は軽く数えます。実質再塗装率も、この実質総件数を母数に算出しています。同時登録の使用塗料は、各品の想定量（数量×サイズ係数）と合計との差を、使用量のばらつきが大きい品ほど多めに調整して合わせた目安値（≒）を併記しています。係数は登録アプリの「📐換算係数設定」を保存した時点の値です。</div>
+<details class="conv-det no-print"><summary>ℹ 実質換算について（タップで表示）</summary><div><b>実質換算について：</b>台・枚・個などの数量を、製品ごとのサイズ係数（基準：OW2の1台＝1.0。過去実績から自動算出、算出できない品は手動係数または単位係数）で換算した集計値です。大きい品は重く、小さい品は軽く数えます。実質再塗装率も、この実質総件数を母数に算出しています。同時登録の使用塗料は、各品の想定量（数量×サイズ係数）と合計との差を、使用量のばらつきが大きい品ほど多めに調整して合わせた目安値（≒）を併記しています。係数は登録アプリの「📐換算係数設定」を保存した時点の値です。</div></details>
 
 <div class="stack">
+  <div id="repaint-ana-card"></div>
   <section class="section ng-detail-section">
     <div class="section-head"><div><h2>NG・再塗装 詳細</h2><div class="muted">発生日・原因・NG対象品名・塗装者を1件ずつ確認できます。対象品が特定できない旧データは推測せず表示します</div></div><span class="count-tag" id="cnt-ng-detail"></span></div>
     <div class="ng-summary" id="ng-summary"></div>
@@ -759,6 +829,7 @@ td.empty{padding:28px 12px}
     </section>
     <section class="section" id="tochaku-section">
       <div class="section-head"><div><h2>塗着率ログ（全件）</h2><div class="muted">読み込み済みの <b>tochaku_records</b> を対象期間で表示</div></div><span class="count-tag" id="cnt-t"></span><button class="more no-print" id="more-t" onclick="toggleRows('t')" hidden></button></div>
+      <div id="tk-sum" class="tk-sum"></div>
       <div class="table-wrap"><table class="table"><thead><tr><th>日付</th><th>品名</th><th class="num">数量</th><th class="num">使用塗料</th><th class="num">塗着率</th><th class="num">ロス率</th></tr></thead><tbody id="t-table"></tbody></table></div>
     </section>
   </div>
@@ -805,7 +876,7 @@ const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s||''));return m?ne
 const WD=['日','月','火','水','木','金','土'];
 const mdw=s=>{const d=pd(s);return d?`${d.getMonth()+1}/${d.getDate()}(${WD[d.getDay()]})`:'-'};
 const firebaseConfig={apiKey:"AIzaSyC4K1DTi4GLHmCRGHP1d4UglfzMSgNzSVM",authDomain:"powdercoating-9254b.firebaseapp.com",projectId:"powdercoating-9254b",storageBucket:"powdercoating-9254b.firebasestorage.app",messagingSenderId:"1094264514813",appId:"1:1094264514813:web:a6edb6b3c96b12fbbc7694"};
-let db=null,records=[],tochaku=[],period='week',pickDate=today(),lastView={rec:[],tk:[],r:null},expand={r:false,t:false},GID=0;
+let db=null,records=[],tochaku=[],period='week',poff=0,pickDate=today(),lastView={rec:[],tk:[],r:null},expand={r:false,t:false},GID=0;
 /* 実質換算（台=1.0基準の重み付け）。登録アプリ側の「換算係数設定」と同じ設定(settings/config .unitFactors)を読み取り専用で反映する */
 const UNITS=['台','枚','個','本'];
 let unitFactors={台:1,枚:0.3,個:0.1,本:0.4};
@@ -892,12 +963,19 @@ function capToToday(r){
 function monthPeriodRange(){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth(),1);return[ds(a),today()]}
 function yearPeriodRange(){const y=new Date().getFullYear();return[`${y}-01-01`,today()]}
 function weekPeriodRange(d){return capToToday(weekOf(d))}
+const pnameOf=(k,o)=>{const a=-(o||0);
+  if(k==='week')return a===0?'今週':a===1?'先週':a===2?'先々週':a+'週間前';
+  if(k==='month')return a===0?'今月':a===1?'先月':a===2?'先々月':a+'か月前';
+  if(k==='year')return a===0?'今年':a===1?'去年':a===2?'一昨年':a+'年前';return ''};
+function weekRangeOff(o){const w=weekOf(D(new Date(),7*o));return o===0?capToToday(w):w}
+function monthRangeOff(o){const n=new Date(),a=new Date(n.getFullYear(),n.getMonth()+o,1),b=new Date(n.getFullYear(),n.getMonth()+o+1,0);return o===0?[ds(a),today()]:[ds(a),ds(b)]}
+function yearRangeOff(o){const y=new Date().getFullYear()+o;return o===0?[`${y}-01-01`,today()]:[`${y}-01-01`,`${y}-12-31`]}
 const PERIODS={
-  week:{label:'今週',range(){return weekPeriodRange(new Date())}},
+  week:{get label(){return pnameOf('week',poff)},range(){return weekRangeOff(poff)}},
   lastweek:{label:'先週',range(){return weekOf(D(new Date(),-7))}},
   pick:{label:'指定週',range(){return weekPeriodRange(pd(pickDate)||new Date())}},
-  month:{label:'今月',range(){return monthPeriodRange()}},
-  year:{label:'今年',range(){return yearPeriodRange()}}
+  month:{get label(){return pnameOf('month',poff)},range(){return monthRangeOff(poff)}},
+  year:{get label(){return pnameOf('year',poff)},range(){return yearRangeOff(poff)}}
 };
 
 const toastQueue = [];
@@ -935,8 +1013,9 @@ const fmt=(v,n,u)=>{if(v===null||v===undefined||v==='')return '-';const x=Number
 
 /* ===== 期間切替 ===== */
 function syncUI(){
-  Object.keys(PERIODS).forEach(k=>{const b=$('pd-'+k);if(b){b.classList.toggle('active',k===period);b.setAttribute('aria-pressed',k===period?'true':'false')}});
+  Object.keys(PERIODS).forEach(k=>{const b=$('pd-'+k);if(b){const on=k==='lastweek'?(period==='week'&&poff===-1):k==='week'?(period==='week'&&poff!==-1):k===period;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')}});
   $('weekbar').hidden=period!=='pick';
+  const pn=$('pnav');if(pn){pn.hidden=period==='pick';const _r=PERIODS[period].range(),_m=x=>(+x.slice(5,7))+'/'+(+x.slice(8,10));$('pn-label').innerHTML=pnameOf(period,poff)+'<small>'+_m(_r[0])+'〜'+_m(_r[1])+'</small>';const pb=document.querySelector('.periodbar');if(pb)pb.dataset.nav=period==='pick'?'0':'1';$('pn-next').disabled=poff>=0}
   const hint=$('pick-hint');
   if(period==='pick'){
     $('pick-date').value=pickDate;
@@ -948,15 +1027,20 @@ function syncUI(){
   }
 }
 function syncHash(){
-  try{const h=period==='week'?'':'#p='+period+(period==='pick'?'&d='+pickDate:'');history.replaceState(null,'',location.href.split('#')[0]+h)}catch(e){}
+  try{const h=(period==='week'&&!poff)?'':'#p='+period+(period==='pick'?'&d='+pickDate:(poff?'&o='+poff:''));history.replaceState(null,'',location.href.split('#')[0]+h)}catch(e){}
 }
 function readHash(){
-  try{const q=new URLSearchParams(location.hash.slice(1)),p=q.get('p');if(p&&PERIODS[p]){period=p;const d=q.get('d');if(pd(d))pickDate=d}}catch(e){}
+  try{const q=new URLSearchParams(location.hash.slice(1)),p=q.get('p');if(p&&PERIODS[p]){period=p;poff=0;const d=q.get('d');if(pd(d))pickDate=d;if(p==='lastweek'){period='week';poff=-1}else{const o=parseInt(q.get('o'),10);if(o<0&&period!=='pick')poff=Math.max(-520,o)}}}catch(e){}
 }
 function setPeriod(p){
   if(!PERIODS[p])return;
-  if(p==='pick'&&period!=='pick'){const cur=PERIODS[period].range();pickDate=(period==='week'||period==='lastweek')?cur[0]:today()}
-  period=p;expand={r:false,t:false};syncUI();syncHash();render();
+  if(p==='pick'&&period!=='pick'){const cur=PERIODS[period].range();pickDate=(period==='week')?cur[0]:today()}
+  if(p==='lastweek'){period='week';poff=-1}else{period=p;poff=0}
+  expand={r:false,t:false};syncUI();syncHash();render();
+}
+function navPeriod(d){
+  if(period==='pick'){shiftPick(d*7);return}
+  const n=Math.min(0,Math.max(-520,poff+d));if(n===poff)return;poff=n;expand={r:false,t:false};syncUI();syncHash();render();
 }
 function shiftPick(n){pickDate=ds(D(pd(pickDate)||new Date(),n));syncUI();syncHash();render()}
 function setPickDate(v){
@@ -1428,13 +1512,11 @@ function render(){
   $('m-qty').innerHTML=qtyConv.toLocaleString(undefined,{maximumFractionDigits:1})+'<small> 件</small>';
   $('m-paint').innerHTML=paint.toFixed(2)+'<small> kg</small>';
   $('m-ng').innerHTML=ngRateConv.toFixed(1)+'<small> %</small>';
-  $('m-rate').innerHTML=rate.toFixed(1)+'<small> %</small>';
   $('m-qty-sub').textContent=rec.length?`総件数 ${qty.toLocaleString(undefined,{maximumFractionDigits:1})}件`:'データなし';
   $('m-qty-sub2')&&($('m-qty-sub2').innerHTML=units?`原単位内訳：<span class="unit-breakdown">${esc(units)}</span>`:'');
   $('m-paint-sub').textContent=rec.length?`実績データの合計`:'データなし';
   $('m-ng-sub').textContent=totalCases?`再塗装 ${repaintCases.toLocaleString()}件`:'対象実績なし';
   $('m-ng-sub2')&&($('m-ng-sub2').textContent=totalCases?`総件数比 ${ngRate.toFixed(1)}%`:'');
-  $('m-rate-sub').textContent=rs.length?`測定 ${rs.length.toLocaleString()}件の平均`:'測定データなし';
   const abnormalRates=abnormalTochakuRows(tk),rw=$('rate-warning-box');
   if(abnormalRates.length){
     rw.hidden=false;
@@ -1951,6 +2033,339 @@ function printSummary(){
     if(e&&/firebase|firestore|xlsx/i.test((e.message||'')+' '+(e.filename||''))){const s=$('status');if(s)setConn('err','データ接続または出力ライブラリでエラーが発生しました。')}
   });
 })();
+
+
+/* ===== 再塗装の分析（登録アプリと共通）アダプタ ===== */
+window.RA_AD={
+  box:'repaint-ana-card',print:false,today:()=>today(),norm:normalizeProductName,
+  archOK:D=>{try{return isRangeLoaded([D.pr[0],D.g[1]])}catch(e){return false}},
+  loadArch:()=>openLoadRange(),archLabel:'追加期間を読み込む',
+  state:()=>{
+    const g=PERIODS[period].range();let k=period,o=poff;
+    if(period==='pick'){k='week';const a=pd(weekOf(new Date())[0]),b=pd(weekOf(pd(pickDate)||new Date())[0]);o=Math.min(0,Math.round((b-a)/604800000))}
+    return{k,o,g}
+  },
+  recs:()=>records.filter(x=>x&&x._d).map(x=>{
+    const ng=String(x.status||'').toUpperCase()==='NG';
+    const ngR=ng?repaintQtyOf(x):0;
+    const items=recordProductRows(x).map(i=>({key:i.key,name:i.name,qty:Number(i.qty)||0,unit:i.unit||'台'})).filter(i=>i.key);
+    let np=[],cs=[];
+    if(ng){
+      if(Array.isArray(x.ng_products)&&x.ng_products.length)np=x.ng_products.map(p=>({n:String(p.name||'').trim()||'NG対象品未特定',q:Number(p.qty)||0}));
+      else{const t=ngTargetRows(x);np=t.length?t.map(i=>({n:i.name,q:ngR/t.length})):[{n:'NG対象品未特定',q:ngR}]}
+      const det=Array.isArray(x.ng_details)?x.ng_details:[];
+      cs=det.length?det.map(d=>({n:causeOf(d)||'原因未設定',q:Number(d.qty)>0?Number(d.qty):1})):[{n:'原因未設定',q:ngR}];
+    }
+    const a=String(operatorOf(x)||'').split(/[・,、\/＋+]/).map(v=>v.trim()).filter(v=>v&&v!=='-');
+    return{date:x._d,ts:Number(x.timestamp)||0,qc:qtyConvOf(x)||0,ngC:ng?repaintQtyConvOf(x):0,ngR,items,np,cs,op:a.length?[...new Set(a)].sort((p,q)=>p.localeCompare(q,'ja')).join('＋'):'不明'};
+  })
+};
+/* ===== 再塗装の分析（共通モジュール：登録アプリ／出力ビュー） =====
+   画面ごとの違いは window.RA_AD（アダプタ）で吸収します。
+   RA_AD={ recs():[{date,ts,qc,ngC,ngR,items:[{key,name,qty,unit}],np:[{n,q}],cs:[{n,q}],op}],
+           today(), norm(s), box:'要素ID', state():{k,o,g}, archOK(), loadArch(), print:boolean } */
+(function(){
+  if(window.__ra2Init)return;window.__ra2Init=1;
+  const AD=window.RA_AD;if(!AD)return;
+  const WD=['日','月','火','水','木','金','土'],MINQ=20,MIN_DIFF=.5;
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const f1=v=>(Math.round(v*10)/10).toFixed(1),nf=s=>String(s||'').normalize('NFKC').toLowerCase();
+  const P2=n=>String(n).padStart(2,'0');
+  const pdt=s=>{const a=String(s).split('-');return new Date(+a[0],a[1]-1,+a[2])};
+  const fd=d=>d.getFullYear()+'-'+P2(d.getMonth()+1)+'-'+P2(d.getDate());
+  const addD=(s,n)=>{const d=pdt(s);d.setDate(d.getDate()+n);return fd(d)};
+  const days=(a,b)=>Math.round((pdt(b)-pdt(a))/86400000);
+  const md=s=>+s.slice(5,7)+'/'+ +s.slice(8,10),wdOf=s=>WD[pdt(s).getDay()];
+  const pname=(k,o)=>{o=o||0;const a=-o;
+    if(k==='week')return a===0?'今週':a===1?'先週':a===2?'先々週':a+'週間前';
+    if(k==='month')return a===0?'今月':a===1?'先月':a===2?'先々月':a+'か月前';
+    if(k==='year')return a===0?'今年':a===1?'去年':a===2?'一昨年':a+'年前';
+    return k==='custom'?'任意の期間':'期間'};
+  const RA={open:0,base:'all',basis:'prev',s1:'chg',s2:'chg',f1:'all',f2:'all',x1:0,x2:0,x3:0,x4:0,x5:0,q1:'',q2:'',flt:null,D:null,st:null};
+  window.__RA=RA;
+
+  /* ---------- 集計 ---------- */
+  function stats(rs){
+    const S={qc:0,ngC:0,ngR:0,P:new Map(),C:new Map(),O:new Map(),X:new Map(),first:'',n:rs.length};
+    for(const r of rs){
+      S.qc+=r.qc;if(!S.first||r.date<S.first)S.first=r.date;
+      const oo=S.O.get(r.op)||{n:r.op,q:0,k:0,kc:0};oo.q+=r.qc;S.O.set(r.op,oo);
+      for(const it of r.items){
+        const o=S.P.get(it.key)||{key:it.key,n:it.name,q:0,k:0,u:{},last:''};
+        o.q+=it.qty;o.u[it.unit]=(o.u[it.unit]||0)+it.qty;S.P.set(it.key,o);
+      }
+      if(r.ngR>0){
+        S.ngC+=r.ngC;S.ngR+=r.ngR;oo.k+=r.ngR;oo.kc+=r.ngC;
+        for(const p of r.np){const key=AD.norm(p.n)||'-';const o=S.P.get(key)||{key,n:p.n,q:0,k:0,u:{},last:''};o.k+=p.q;if(!o.last||r.date>o.last)o.last=r.date;S.P.set(key,o)}
+        for(const c of r.cs){const o=S.C.get(c.n)||{n:c.n,k:0,last:''};o.k+=c.q;if(!o.last||r.date>o.last)o.last=r.date;S.C.set(c.n,o)}
+        for(const p of r.np)for(const c of r.cs){const k=p.n+'\u0001'+c.n,o=S.X.get(k)||{p:p.n,c:c.n,k:0,last:''};o.k++;if(!o.last||r.date>o.last)o.last=r.date;S.X.set(k,o)}
+      }
+    }
+    return S;
+  }
+  function prevRange(st,end,len){
+    const g=st.g;let s,e;
+    if(st.k==='week'){s=addD(g[0],-7);e=addD(s,len-1);const lim=addD(s,6);if(e>lim)e=lim}
+    else if(st.k==='month'){const d=pdt(g[0]);const ps=new Date(d.getFullYear(),d.getMonth()-1,1);s=fd(ps);const last=fd(new Date(ps.getFullYear(),ps.getMonth()+1,0));e=addD(s,len-1);if(e>last)e=last}
+    else if(st.k==='year'){const y=pdt(g[0]).getFullYear()-1;s=`${y}-01-01`;const last=`${y}-12-31`;e=addD(s,len-1);if(e>last)e=last}
+    else{s=addD(g[0],-len);e=addD(g[0],-1)}
+    return[s,e];
+  }
+  const cls=(d,ok)=>!ok||d==null?'na':d>=MIN_DIFF?'up':d<=-MIN_DIFF?'dn':'eq';
+  function compute(st){
+    const g=st.g,td=AD.today(),end=g[1]>td?td:g[1],len=Math.max(1,days(g[0],end)+1);
+    const recs=AD.recs();
+    const cur=recs.filter(r=>r.date>=g[0]&&r.date<=end);
+    const pr=prevRange(st,end,len),prev=recs.filter(r=>r.date>=pr[0]&&r.date<=pr[1]);
+    const bTo=addD(g[0],-1),bFrom=RA.base==='3m'?addD(g[0],-90):'0000-00-00';
+    const base=recs.filter(r=>r.date>=bFrom&&r.date<=bTo);
+    const SC=stats(cur),SP=stats(prev),SB=stats(base);
+    let bDays=1;if(SB.n){const from=RA.base==='3m'?(SB.first>bFrom?SB.first:bFrom):SB.first;bDays=Math.max(1,days(from,bTo)+1)}
+    const rate=S=>S.qc>0?S.ngC/S.qc*100:null;
+    const M={cur:{qc:SC.qc,k:SC.ngR,r:rate(SC)},prev:{qc:SP.qc,k:SP.ngR,r:SP.qc>=MINQ?rate(SP):null},base:{qc:SB.qc,k:SB.ngR,r:SB.qc>=MINQ?rate(SB):null,exp:SB.ngR/bDays*len,expQ:SB.qc/bDays*len}};
+    const rows=[...SC.P.values()].filter(o=>o.q>0||o.k>0).map(o=>{
+      const p=SP.P.get(o.key)||{q:0,k:0},b=SB.P.get(o.key)||{q:0,k:0};
+      const r=o.q>0?o.k/o.q*100:null,pr_=p.q>=MINQ?p.k/p.q*100:null,br=b.q>=MINQ?b.k/b.q*100:null,okc=r!=null&&o.q>=MINQ;
+      const u=Object.entries(o.u).sort((a,c)=>c[1]-a[1])[0];
+      const dp=okc&&pr_!=null?r-pr_:null,db=okc&&br!=null?r-br:null;
+      return{key:o.key,n:o.n,k:o.k,q:o.q,r,pk:p.k,pq:p.q,pr:pr_,bk:b.k,bq:b.q,br,dp,db,last:o.last,unit:u?u[0]:'台'};
+    });
+    const cks=new Set([...SC.C.keys(),...SP.C.keys()]);
+    const cause=[...cks].map(n=>{const c=SC.C.get(n)||{k:0,last:''},p=SP.C.get(n)||{k:0},b=SB.C.get(n)||{k:0};const avg=b.k/bDays*len;return{n,k:c.k,last:c.last,pk:p.k,avg,dp:c.k-p.k,db:c.k-avg}});
+    const oks=new Set([...SC.O.keys(),...SP.O.keys()]);
+    const ops=[...oks].map(n=>{const c=SC.O.get(n)||{q:0,k:0,kc:0},p=SP.O.get(n)||{q:0,k:0,kc:0},b=SB.O.get(n)||{q:0,k:0,kc:0};
+      const r=c.q>=MINQ?c.kc/c.q*100:null,pr_=p.q>=MINQ?p.kc/p.q*100:null,br=b.q>=MINQ?b.kc/b.q*100:null;
+      return{n,k:c.k,q:c.q,r,pk:p.k,pq:p.q,pr:pr_,bq:b.q,br,dp:r!=null&&pr_!=null?r-pr_:null,db:r!=null&&br!=null?r-br:null,any:c.q>0||c.k>0||p.k>0}}).filter(o=>o.any);
+    const xks=new Set([...SC.X.keys(),...SP.X.keys()]);
+    const pairs=[...xks].map(k=>{const c=SC.X.get(k),p=SP.X.get(k);const x=c||p;return{p:x.p,c:x.c,k:c?c.k:0,pk:p?p.k:0,last:c?c.last:''}}).sort((a,b)=>b.k-a.k||b.pk-a.pk);
+    const events=cur.filter(r=>r.ngR>0).map(r=>({d:r.date,ts:r.ts||0,p:r.np,c:r.cs,o:r.op,q:r.ngR})).sort((a,b)=>b.d.localeCompare(a.d)||b.ts-a.ts);
+    const pk=new Map();rows.forEach(o=>pk.set(o.key,o));
+    const recent=events.length?events.slice(0,3):recs.filter(r=>r.ngR>0).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts||0)-(a.ts||0)).slice(0,3).map(r=>({d:r.date,p:r.np,c:r.cs,o:r.op,q:r.ngR,outside:1}));
+    const prevLabel=st.k==='custom'?'直前の同じ期間':pname(st.k,(st.o||0)-1);
+    return{st,g,end,len,pr,M,rows,cause,ops,pairs,events,pk,recent,prevLabel,bDays,nBase:SB.n,nPrev:SP.n,partial:g[1]>td};
+  }
+
+  /* ---------- 表示部品 ---------- */
+  const sgn=v=>(v>0?'+':'−')+f1(Math.abs(v));
+  function chip(diff,ok,u,k){const c=cls(diff,ok);
+    if(c==='na')return'<span class="ra-chg lo">比較不可</span>';
+    if(c==='eq')return'<span class="ra-chg eq">ほぼ同じ</span>';
+    return c==='up'?`<span class="ra-chg up">▲ ${sgn(diff)}${u}</span>`:`<span class="ra-chg dn">▼ ${sgn(diff)}${u}</span>`}
+  const cell=(lab,val,sub,chp)=>`<div class="ra-c"><i>${lab}</i><b>${val}</b>${sub?`<em>${sub}</em>`:''}${chp||''}</div>`;
+  function gridRow(attr,name,sub,cells,sel){
+    return`<div class="ra-r cl${sel?' sel':''}" ${attr}><div class="ra-n">${name}${sub?`<small>${sub}</small>`:''}</div>${cells.join('')}</div>`}
+  function head(D,cols){return`<div class="ra-r ra-rh"><div class="ra-n">${cols[0]}</div>${cols.slice(1).map(c=>`<div class="ra-c">${c}</div>`).join('')}</div>`}
+  const pv=v=>v==null?'—':f1(v)+'%';
+  const pk_=D=>D.prevLabel;
+
+  function say(D){
+    const L=[],M=D.M,pl=D.prevLabel;
+    if(!M.cur.qc&&!M.cur.k)return'<div class="ra-say"><div><span class="ra-lb w">全体</span><span>この期間の実績はまだありません。</span></div></div>';
+    const dP=M.cur.r!=null&&M.prev.r!=null?M.cur.r-M.prev.r:null,dB=M.cur.r!=null&&M.base.r!=null?M.cur.r-M.base.r:null;
+    const phr=(lab,d,v)=>d==null?`<span class="ra-dim">${lab}は比較できません</span>`:`${lab}（${f1(v)}%）より <span class="${d>0?'u':d<0?'d':''}">${Math.abs(d)<MIN_DIFF?'ほぼ同じ':f1(Math.abs(d))+'pt '+(d>0?'高い':'低い')}</span>`;
+    L.push(`<div><span class="ra-lb w">全体</span><span>${M.cur.k?`再塗装率は <b>${pv(M.cur.r)}</b>（${M.cur.k.toLocaleString('ja-JP')}件／${Math.round(M.cur.qc).toLocaleString('ja-JP')}台）。`:'<b>再塗装はありません ✓</b>。'}${phr(pl,dP,M.prev.r)}、${phr('過去平均',dB,M.base.r)}。</span></div>`);
+    const basisKey=D.rows.some(o=>o.dp!=null)?'dp':'db',lab=basisKey==='dp'?pl+'比':'過去平均比';
+    const fm=(o,key)=>{const d=o[key],ref=key==='dp'?o.pr:o.br;return`<b>${esc(o.n)}</b> <span class="${d>0?'u':'d'}">${sgn(d)}pt</span>（${f1(ref)}→${f1(o.r)}%）`};
+    const up=D.rows.filter(o=>o[basisKey]!=null&&o[basisKey]>=MIN_DIFF).sort((a,b)=>b[basisKey]-a[basisKey]),dn=D.rows.filter(o=>o[basisKey]!=null&&o[basisKey]<=-MIN_DIFF).sort((a,b)=>a[basisKey]-b[basisKey]);
+    L.push(`<div><span class="ra-lb u">▲ 上がった</span><span>${up.length?up.slice(0,3).map(o=>fm(o,basisKey)).join('／')+(up.length>3?` <span class="ra-dim">ほか ${up.length-3}品名</span>`:''):'<span class="ra-dim">該当なし</span>'} <span class="ra-dim">（${esc(lab)}）</span></span></div>`);
+    L.push(`<div><span class="ra-lb d">▼ 下がった</span><span>${dn.length?dn.slice(0,2).map(o=>fm(o,basisKey)).join('／')+(dn.length>2?` <span class="ra-dim">ほか ${dn.length-2}品名</span>`:''):'<span class="ra-dim">該当なし</span>'} <span class="ra-dim">（${esc(lab)}）</span></span></div>`);
+    const ok=D.ops.filter(o=>o[basisKey]!=null).sort((a,b)=>b[basisKey]-a[basisKey]);
+    if(ok.length>1){const w=ok[0];L.push(`<div><span class="ra-lb w">作業者</span><span>${w[basisKey]>=MIN_DIFF?`<b>${esc(w.n)}</b> が ${f1(w.r)}%（${esc(lab)} <span class="u">${sgn(w[basisKey])}pt</span>）。`:'作業者による大きな差は見られません。'}</span></div>`)}
+    return`<div class="ra-say">${L.join('')}</div>`;
+  }
+  const ln=(lab,d,u,ref,dig)=>{if(d==null)return`<span class="ln"><span class="l">${lab}</span><span class="ra-dim">比較不可</span></span>`;const a=Math.abs(d);return`<span class="ln"><span class="l">${lab}</span>${a<MIN_DIFF?'<span class="n0">ほぼ同じ</span>':`<span class="${d>0?'u':'d'}">${d>0?'▲':'▼'}${f1(a)}${u}</span>`}<em>（${ref}）</em></span>`};
+  function kpis(D){
+    const M=D.M,pl=D.prevLabel,top=[...D.cause].sort((a,b)=>b.k-a.k)[0];
+    const dR=(a,b)=>a!=null&&b!=null?a-b:null;
+    return`<div class="ra-kp">
+<div class="ra-k"><i>再塗装率</i><b>${pv(M.cur.r)}</b>${ln(pl+'比',dR(M.cur.r,M.prev.r),'pt',pv(M.prev.r))}${ln('過去平均比',dR(M.cur.r,M.base.r),'pt',pv(M.base.r))}</div>
+<div class="ra-k"><i>再塗装 件数</i><b>${M.cur.k.toLocaleString('ja-JP')}件</b>${ln(pl+'比',M.prev.qc>=MINQ||M.prev.k>0?M.cur.k-M.prev.k:null,'件',M.prev.k+'件')}${ln('過去平均比',M.base.qc>=MINQ?M.cur.k-M.base.exp:null,'件','平均'+f1(M.base.exp)+'件')}</div>
+<div class="ra-k"><i>最多の原因</i><b class="s">${top&&top.k?esc(top.n)+' '+top.k+'件':'—'}</b>${top&&top.k?ln(pl+'比',top.dp,'件',top.pk+'件')+ln('過去平均比',top.db,'件','平均'+f1(top.avg)+'件'):'<span class="ln">&nbsp;</span>'}</div></div>`;
+  }
+  const evHtml=e=>`<span class="ra-ev"><b>${md(e.d)}(${wdOf(e.d)})</b>${esc(e.p.map(x=>x.n).slice(0,2).join('・'))}${e.p.length>2?'ほか':''}<em>${esc((e.c[0]||{n:''}).n)}・${esc(e.o)}</em></span>`;
+  const seg=(k,arr)=>`<div class="ra-seg" data-seg="${k}">${arr.map(a=>`<button type="button" data-v="${a[0]}" class="${RA[k]===a[0]?'on':''}">${a[1]}</button>`).join('')}</div>`;
+  function chips(rows,key,fk,all){
+    const c={up:0,dn:0,eq:0,na:0};rows.forEach(r=>c[r.cls]++);
+    const items=[['all','すべて '+rows.length],['up','▲ 上昇 '+c.up],['dn','▼ 下降 '+c.dn],['eq','ほぼ同じ '+c.eq],['na','比較不可 '+c.na]];
+    return`<div class="ra-fc" data-fc="${fk}">${items.map(a=>`<button type="button" data-v="${a[0]}" class="${RA[fk]===a[0]?'on':''} f-${a[0]}">${a[1]}</button>`).join('')}</div>`;
+  }
+  function pick(rows,fk,sk,diffKey,q,expanded,lim){
+    let L=rows;const f=RA[fk];
+    if(f==='chg')L=L.filter(r=>r.cls==='up'||r.cls==='dn');else if(f!=='all')L=L.filter(r=>r.cls===f);
+    if(q)L=L.filter(r=>nf(r.n).includes(q));
+    const s=RA[sk];
+    L=[...L].sort(s==='n'?(a,b)=>b.k-a.k:s==='rate'?(a,b)=>(b.r==null?-1:b.r)-(a.r==null?-1:a.r):(a,b)=>(b.cls!=='na')-(a.cls!=='na')||Math.abs(b[diffKey]||0)-Math.abs(a[diffKey]||0));
+    return{all:L,show:expanded?L.slice(0,400):L.slice(0,lim)};
+  }
+  function detail(D){
+    const M=D.M,pl=D.prevLabel,bk=RA.basis==='prev'?'dp':'db',F=RA.flt;
+    const rows=D.rows.map(o=>({...o,cls:cls(o[bk],o[bk]!=null)}));
+    const causes=D.cause.map(o=>({...o,cls:cls(o[bk],true)}));
+    const ops=D.ops.map(o=>({...o,cls:cls(o[bk],o[bk]!=null)}));
+    const prim=RA.basis==='prev'?pl:'過去平均';
+    const pr1=pick(rows,'f1','s1',bk,nf(RA.q1),RA.x1,6),pr2=pick(causes,'f2','s2',bk,nf(RA.q2),RA.x2,5);
+    /* 比較サマリー */
+    const dR=(a,b)=>a!=null&&b!=null?a-b:null;
+    const sumRows=[
+      gridRow('','再塗装率','', [cell('今期間',pv(M.cur.r),''),cell(pl,pv(M.prev.r),'',chip(dR(M.cur.r,M.prev.r),M.cur.r!=null&&M.prev.r!=null,'pt')),cell('過去平均',pv(M.base.r),'',chip(dR(M.cur.r,M.base.r),M.cur.r!=null&&M.base.r!=null,'pt'))]),
+      gridRow('','再塗装 件数','', [cell('今期間',M.cur.k+'件',''),cell(pl,M.prev.k+'件','',chip(M.cur.k-M.prev.k,M.prev.qc>=MINQ,'件')),cell('過去平均',f1(M.base.exp)+'件','',chip(M.cur.k-M.base.exp,M.base.qc>=MINQ,'件'))]),
+      gridRow('','実質総件数','換算後', [cell('今期間',f1(M.cur.qc)+'',''),cell(pl,f1(M.prev.qc)+'','',''),cell('過去平均',f1(M.base.expQ)+'','','')])];
+    const cols5=['', '今期間',pl,'過去平均'];
+    const rowP=o=>gridRow(`data-ft="n" data-fv="${esc(o.key)}"`,esc(o.n),`${o.k}件 / ${Math.round(o.q).toLocaleString('ja-JP')}${esc(o.unit)}・${o.last?'直近 '+md(o.last):'再塗装なし'}`,
+      [cell('今期間',`<span class="big">${pv(o.r)}</span>`,''),cell(pl,pv(o.pr),o.pq>0?`${o.pk}件/${Math.round(o.pq)}`:'',chip(o.dp,o.dp!=null,'pt')),cell('過去平均',pv(o.br),o.bq>0?`${o.bk}件/${Math.round(o.bq)}`:'',chip(o.db,o.db!=null,'pt'))],F&&F.t==='n'&&F.v===o.key);
+    const rowC=o=>gridRow(`data-ft="c" data-fv="${esc(o.n)}"`,esc(o.n),o.last?'直近 '+md(o.last):'今期間なし',
+      [cell('今期間',`<span class="big">${o.k}件</span>`,''),cell(pl,o.pk+'件','',chip(o.dp,true,'件')),cell('過去平均',f1(o.avg)+'件','',chip(o.db,true,'件'))],F&&F.t==='c'&&F.v===o.n);
+    const rowO=o=>gridRow(`data-ft="o" data-fv="${esc(o.n)}"`,esc(o.n),`${o.k}件 / ${Math.round(o.q).toLocaleString('ja-JP')}台`,
+      [cell('今期間',`<span class="big">${pv(o.r)}</span>`,''),cell(pl,pv(o.pr),'',chip(o.dp,o.dp!=null,'pt')),cell('過去平均',pv(o.br),'',chip(o.db,o.db!=null,'pt'))],F&&F.t==='o'&&F.v===o.n);
+    const t1=head(D,cols5.map((c,i)=>i===0?'品名':c))+(pr1.show.map(rowP).join('')||`<div class="ra-empty">${RA.q1?'該当する品名がありません':'この条件に当てはまる品名はありません'}</div>`);
+    const t2=head(D,cols5.map((c,i)=>i===0?'原因':c))+(pr2.show.map(rowC).join('')||`<div class="ra-empty">${RA.q2?'該当する原因がありません':'この条件に当てはまる原因はありません'}</div>`);
+    const opsSorted=[...ops].sort((a,b)=>b.k-a.k);
+    const t3=head(D,cols5.map((c,i)=>i===0?'作業者':c))+(opsSorted.map(rowO).join('')||'<div class="ra-empty">該当なし</div>');
+    const mx=D.pairs.length?D.pairs[0].k||1:1,PL=RA.x4?D.pairs.slice(0,300):D.pairs.slice(0,6);
+    const pl_=PL.map(x=>{const prd=D.pk.get(AD.norm(x.p)),tot=prd?prd.k:0,d=x.k-x.pk;return`<div class="ra-pr cl${F&&F.t==='p'&&F.p===x.p&&F.c===x.c?' sel':''}" data-ft="p" data-fp="${esc(x.p)}" data-fc="${esc(x.c)}"><div class="a">${esc(x.p)} <span>×</span> ${esc(x.c)}</div><div class="n">${x.k}回 <span class="${d>0?'u':d<0?'d':'n0'}">${d===0?'±0':(d>0?'▲+':'▼−')+Math.abs(d)}</span></div><div class="m">${pl} ${x.pk}回${tot?`・${esc(x.p)}の再塗装 ${tot}件中`:''}${x.last?'・直近 '+md(x.last):''}</div><div class="bar"><i style="width:${x.k/mx*100}%"></i></div></div>`}).join('')||'<div class="ra-empty">この期間の再塗装はありません</div>';
+    let EV=D.events;if(F)EV=EV.filter(e=>F.t==='n'?e.p.some(p=>AD.norm(p.n)===F.v):F.t==='c'?e.c.some(c=>c.n===F.v):F.t==='o'?e.o===F.v:e.p.some(p=>p.n===F.p)&&e.c.some(c=>c.n===F.c));
+    const EL=RA.x5?EV.slice(0,400):EV.slice(0,8);
+    const lg=EL.map(e=>{const w=wdOf(e.d);return`<tr><td class="dt">${md(e.d)}<small class="${w==='日'||w==='土'?'we':''}">${w}曜日</small></td><td class="pn">${esc(e.p.map(x=>x.n+(x.q?'×'+x.q:'')).join('、'))}<small>${esc(e.c.map(x=>x.n).join('／'))}</small><span class="ra-op${e.o.includes('＋')?' ab':''}">${esc(e.o)}</span></td><td class="q">${e.q}件</td></tr>`}).join('')||'<tr><td class="ra-empty" colspan="3">該当する再塗装はありません</td></tr>';
+    const fl=F?`<div class="ra-fl on"><span>絞り込み： ${esc(F.t==='p'?F.p+' × '+F.c:F.t==='n'?(D.pk.get(F.v)?.n||F.v):F.v)}</span><button type="button" data-clr="1">解除 ✕</button></div>`:'';
+    const note=AD.archOK(D)?'':`<div class="ra-arch">過去との比較は、読み込み済みの実績（過去平均の対象 ${D.nBase.toLocaleString('ja-JP')}件／${esc(pl)}の対象 ${D.nPrev.toLocaleString('ja-JP')}件）が対象です。${`<button type="button" data-arch="1">${esc(AD.archLabel||'過去データをすべて読み込む')}</button>`}</div>`;
+    const ex=(k,n,lim,unit)=>n>lim||RA[k]?`<button type="button" class="ra-exb" data-x="${k}">${RA[k]?'▲ 上位のみ表示':`▼ すべて表示（${n}${unit}）`}</button>`:'';
+    return`<div class="ra-detail">
+<div class="ra-ctl"><div><span class="ra-ctl-l">並べ替え・絞り込みの基準</span>${seg('basis',[['prev',esc(pl)+'比'],['avg','過去平均比']])}</div>
+<div><span class="ra-ctl-l">過去平均の範囲</span><select data-base="1"><option value="all"${RA.base==='all'?' selected':''}>全実績</option><option value="3m"${RA.base==='3m'?' selected':''}>直近3か月</option></select></div></div>
+<div class="ra-ref">📐 <b>${esc(pl)}</b>＝${md(D.pr[0])}〜${md(D.pr[1])}（今期間と同じ${D.len}日分）／ <b>過去平均</b>＝${RA.base==='3m'?'直近3か月':'今期間より前の全実績'}（${D.bDays}日分の平均）</div>${note}
+<div class="ra-sec full cmp"><h4>📊 数字で比較 <span class="ra-cnt">${esc(prim)}を基準に色分け</span></h4><div class="ra-tw">${head(D,['','今期間',pl,'過去平均'])}${sumRows.join('')}</div></div>
+<div class="ra-grid">
+<div class="ra-sec"><h4>📦 品名別の変化 <span class="ra-cnt">全${rows.length}品名</span>${seg('s1',[['chg','変化の大きい順'],['rate','率の高い順'],['n','件数順']])}</h4>${chips(rows,'cls','f1')}${RA.x1?`<input class="ra-srch" data-q="q1" placeholder="品名を検索" value="${esc(RA.q1)}">`:''}<div class="ra-tw${RA.x1?' ex':''}">${t1}</div>${ex('x1',pr1.all.length,6,'品名')}</div>
+<div class="ra-sec"><h4>⚠️ 原因別の変化 <span class="ra-cnt">全${causes.length}原因</span>${seg('s2',[['chg','変化の大きい順'],['n','件数順']])}</h4>${chips(causes,'cls','f2')}${RA.x2?`<input class="ra-srch" data-q="q2" placeholder="原因を検索" value="${esc(RA.q2)}">`:''}<div class="ra-tw${RA.x2?' ex':''}">${t2}</div>${ex('x2',pr2.all.length,5,'原因')}</div>
+<div class="ra-sec"><h4>👥 作業者パターン別の変化 <span class="ra-cnt">${ops.length}パターン</span></h4><div class="ra-tw">${t3}</div></div>
+<div class="ra-sec"><h4>🔥 起きやすい組み合わせ <span class="ra-cnt">品名 × 原因（${esc(pl)}との回数差）</span></h4><div class="ra-pl${RA.x4?' ex':''}">${pl_}</div>${ex('x4',D.pairs.length,6,'組')}</div>
+<div class="ra-sec full ev" id="ra-evsec"><h4>🗓 再塗装の発生一覧 <span class="ra-cnt">${EV.length}件（新しい順）</span></h4>${fl}<div class="ra-tw${RA.x5?' ex':''}"><table class="ra-lg">${lg}</table></div>${ex('x5',EV.length,8,'件')}</div>
+</div>
+<div class="ra-note">行をタップすると、下の発生一覧がその条件に絞り込まれます。<b>差</b>は「今期間の率 − 比較対象の率」（pt＝パーセントポイント）。件数は「今期間の件数 − 比較対象の件数」。±0.5未満は「ほぼ同じ」、期間内の数量が${MINQ}未満（または比較対象が${MINQ}未満）は「比較不可」です。再塗装率は換算後の再塗装数÷換算後の総件数です。品名別の率は、その品名の登録数量（元の単位）に対する再塗装数量です。組み合わせは、同時登録の品名×原因を各1回と数えます。戻り品再塗装は含みません。</div></div>`;
+  }
+  function render(){
+    const box=$(AD.box);if(!box)return;const D=RA.D;
+    if(!D){box.innerHTML='';return}
+    const act=document.activeElement,keep=act&&act.dataset&&act.dataset.q?{q:act.dataset.q,pos:act.selectionStart}:null;
+    const st=D.st,show=RA.open;
+    box.innerHTML=`<section class="ra-card" aria-label="再塗装の分析"><div class="ra-hd"><b>🔎 再塗装の分析</b><span class="ra-per">📅 ${esc(pname(st.k,st.o))} <small>${md(D.g[0])}〜${md(D.g[1])}${D.partial?`（今日までの${D.len}日分）`:''}</small></span><button type="button" class="ra-more${RA.open?' open':''}" data-toggle="1">${RA.open?'閉じる':'詳細'} <span class="ar">▾</span></button></div>
+${say(D)}${kpis(D)}<div class="ra-rc"><span class="t">🗓 ${D.events.length?'直近の再塗装':'最後の再塗装'}</span>${D.recent.length?D.recent.map(evHtml).join(''):'<span class="ra-dim">再塗装の記録はありません</span>'}</div>
+${show?detail(D):''}</section>`;
+    if(keep){const el=box.querySelector(`[data-q="${keep.q}"]`);if(el){el.focus();try{el.setSelectionRange(keep.pos,keep.pos)}catch(_){}}}
+  }
+  function run(){
+    const box=$(AD.box);if(!box)return;
+    const st=AD.state();if(!st||!st.g){RA.D=null;render();return}
+    RA.st=st;try{RA.D=compute(st)}catch(e){console.warn('ra',e);RA.D=null}render();
+  }
+  window.renderRepaintAnalysis=run;
+  /* 印刷前に全件展開／印刷後に元へ戻す */
+  window.RA_printExpand=function(on){if(on){RA._s={open:RA.open,x1:RA.x1,x2:RA.x2,x4:RA.x4,x5:RA.x5,f1:RA.f1,f2:RA.f2,flt:RA.flt,q1:RA.q1,q2:RA.q2};RA.open=1;RA.x1=RA.x2=RA.x4=RA.x5=0;RA.f1='chg';RA.f2='chg';RA.flt=null;RA.q1=RA.q2=''}else if(RA._s){Object.assign(RA,RA._s);RA._s=null}render()};
+  document.addEventListener('click',e=>{
+    const box=$(AD.box);if(!box||!box.contains(e.target))return;
+    const t=e.target.closest('button,.ra-r.cl,.ra-pr.cl');if(!t)return;
+    if(t.dataset.toggle){RA.open=RA.open?0:1;render();return}
+    if(t.dataset.x){RA[t.dataset.x]^=1;render();return}
+    if(t.dataset.clr){RA.flt=null;render();return}
+    if(t.dataset.arch){AD.loadArch&&AD.loadArch();return}
+    const fc=t.closest('[data-fc]');if(fc&&t.dataset.v){RA[fc.dataset.fc]=t.dataset.v;render();return}
+    const sg=t.closest('[data-seg]');if(sg&&t.dataset.v){RA[sg.dataset.seg]=t.dataset.v;render();return}
+    if(t.dataset.ft){const F=t.dataset.ft==='p'?{t:'p',p:t.dataset.fp,c:t.dataset.fc,v:t.dataset.fp+'|'+t.dataset.fc}:{t:t.dataset.ft,v:t.dataset.fv};
+      RA.flt=RA.flt&&RA.flt.t===F.t&&RA.flt.v===F.v?null:F;RA.x5=0;render();
+      if(RA.flt){const s=$('ra-evsec');s&&s.scrollIntoView({behavior:'smooth',block:'nearest'})}}
+  });
+  document.addEventListener('change',e=>{if(e.target.dataset&&e.target.dataset.base&&e.target.closest('#'+AD.box)){RA.base=e.target.value;run()}});
+  document.addEventListener('input',e=>{if(e.target.dataset&&e.target.dataset.q&&e.target.closest('#'+AD.box)){RA[e.target.dataset.q]=e.target.value;render()}});
+
+  const st=document.createElement('style');
+  st.textContent=`
+.ra-card{background:#fff;border:1px solid #e8eef5;border-radius:16px;padding:14px;box-shadow:0 6px 20px rgba(15,31,51,.06);margin:0 0 16px;color:#0f1f33;font-family:'Noto Sans JP','Hiragino Sans',sans-serif}
+.ra-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.ra-hd>b{font-size:15px;border-left:4px solid #e11d48;padding-left:8px}
+.ra-per{display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#3730a3;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}.ra-per small{font-weight:600;color:#6366f1;font-size:10.5px}
+.ra-more{margin-left:auto;border:1.5px solid #c7d2fe;background:#eef2ff;color:#3730a3;font-weight:800;font-size:12.5px;padding:6px 14px;border-radius:999px;cursor:pointer;white-space:nowrap}.ra-more .ar{display:inline-block;transition:.2s}.ra-more.open .ar{transform:rotate(180deg)}
+.ra-say{margin:12px 0;padding:10px 12px;border-radius:12px;background:linear-gradient(135deg,#fff1f3,#fff7ed);border:1px solid #fecdd3;font-size:13px;line-height:1.7;display:grid;gap:6px}
+.ra-say>div{display:grid;grid-template-columns:74px 1fr;gap:8px;align-items:baseline}
+.ra-lb{white-space:nowrap;font-size:10.5px;font-weight:800;text-align:center;padding:1px 0;border-radius:999px;background:#fff;border:1px solid #e2e8f0;color:#475569}.ra-lb.u{color:#be123c;border-color:#fecdd3}.ra-lb.d{color:#047857;border-color:#a7f3d0}.ra-lb.w{color:#3730a3;border-color:#c7d2fe}
+.ra-card .u{color:#e11d48;font-weight:800}.ra-card .d{color:#059669;font-weight:800}.ra-card .n0{color:#64748b;font-weight:700}.ra-dim{color:#64748b;font-size:11.5px}.ra-say b{font-weight:800}
+.ra-kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ra-k{border:1px solid #e8eef5;border-radius:12px;padding:9px 12px;background:#fbfdff;min-width:0}
+.ra-k i{font-style:normal;font-size:10.5px;color:#64748b;font-weight:700}.ra-k b{display:block;font-size:22px;font-weight:800;line-height:1.25;white-space:nowrap}.ra-k b.s{font-size:16px;padding:3px 0;white-space:normal;line-height:1.3}
+.ra-k .ln{display:flex;flex-wrap:wrap;gap:0 5px;align-items:baseline;font-size:11px;color:#64748b;margin-top:2px;line-height:1.5}.ra-k .ln .l{font-weight:700;color:#475569}.ra-k .ln em{font-style:normal;color:#94a3b8;font-size:10.5px}
+.ra-rc{margin-top:10px;display:flex;gap:6px 10px;flex-wrap:wrap;align-items:center;font-size:12px}.ra-rc .t{font-weight:800;color:#64748b;font-size:11px}
+.ra-ev{display:inline-flex;gap:6px;align-items:baseline;background:#f8fafc;border:1px solid #e8eef5;border-radius:999px;padding:3px 10px}.ra-ev b{color:#be123c;font-variant-numeric:tabular-nums;white-space:nowrap}.ra-ev em{font-style:normal;color:#64748b;font-size:11px}
+.ra-detail{margin-top:14px;border-top:1px dashed #cbd5e1;padding-top:12px}
+.ra-ctl{display:flex;gap:10px 18px;flex-wrap:wrap;align-items:flex-end;margin-bottom:8px}.ra-ctl>div{display:flex;flex-direction:column;gap:4px}.ra-ctl-l{font-size:10.5px;color:#64748b;font-weight:700}.ra-ctl select{border:1px solid #cbd5e1;border-radius:8px;padding:5px 8px;font-size:12px;font-weight:700;color:#0f1f33;background:#fff;width:auto}
+.ra-ref{font-size:11px;color:#475569;background:#f8fafc;border:1px solid #e8eef5;border-radius:10px;padding:6px 10px;margin-bottom:10px;line-height:1.6}
+.ra-arch{font-size:11.5px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:6px 10px;margin-bottom:10px}.ra-arch button{margin-left:6px;border:1px solid #f59e0b;background:#fff;color:#92400e;font-weight:800;font-size:11.5px;padding:3px 10px;border-radius:999px;cursor:pointer}
+.ra-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px;margin-top:14px}.ra-sec{min-width:0}.ra-sec.full{grid-column:1/-1}
+.ra-sec h4{margin:0 0 6px;font-size:12.5px;color:#334155;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.ra-cnt{font-weight:600;color:#64748b;font-size:11px}.ra-sec h4 .ra-seg{margin-left:auto}
+.ra-seg{display:flex;gap:3px;background:#eef2f7;padding:3px;border-radius:9px}.ra-seg button{border:0;background:transparent;padding:4px 9px;border-radius:7px;font-weight:700;font-size:11px;color:#64748b;cursor:pointer;white-space:nowrap}.ra-seg button.on{background:#fff;color:#4f46e5;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.ra-fc{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 6px}.ra-fc button{border:1px solid #e2e8f0;background:#fff;color:#475569;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;cursor:pointer}.ra-fc button.on{background:#4f46e5;border-color:#4f46e5;color:#fff}.ra-fc .f-up:not(.on){color:#be123c;border-color:#fecdd3}.ra-fc .f-dn:not(.on){color:#047857;border-color:#a7f3d0}
+.ra-tw.ex,.ra-pl.ex{max-height:360px;overflow-y:auto;border:1px solid #e8eef5;border-radius:10px;padding:0 6px}
+.ra-r{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) minmax(0,1.25fr) minmax(0,1.25fr);gap:6px 8px;align-items:center;padding:8px 4px;border-bottom:1px solid #f1f5f9}
+.ra-r.cl{cursor:pointer}.ra-r.cl:hover{background:#f5f7ff}.ra-r.sel{background:#eef2ff}
+.ra-rh{position:sticky;top:0;background:#fff;z-index:1;border-bottom:1px solid #e8eef5;padding:4px;font-size:10.5px;color:#64748b;font-weight:700}.ra-rh .ra-c{text-align:right}
+.ra-n{font-size:12.5px;font-weight:800;word-break:break-all;line-height:1.35}.ra-n small{display:block;font-weight:600;color:#64748b;font-size:10px;margin-top:1px}
+.ra-c{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-variant-numeric:tabular-nums;min-width:0}.ra-c i{display:none;font-style:normal;font-size:10px;color:#64748b;font-weight:700}.ra-c b{font-size:12.5px;font-weight:800}.ra-c b .big{font-size:14px}.ra-c em{font-style:normal;font-size:10px;color:#94a3b8}
+.ra-empty{color:#64748b;padding:14px 6px;text-align:center;font-size:12px}
+.ra-chg{display:inline-block;max-width:86px;text-align:center;padding:2px 8px;border-radius:999px;font-weight:800;font-size:11px;white-space:nowrap;box-sizing:border-box}.ra-chg.up{background:#ffe4e9;color:#be123c}.ra-chg.dn{background:#d1fae5;color:#047857}.ra-chg.eq{background:#f1f5f9;color:#64748b}.ra-chg.lo{background:#fff;color:#94a3b8;border:1px dashed #cbd5e1;font-weight:700}
+.ra-exb{margin-top:6px;width:100%;border:1px dashed #a5b4fc;background:#f5f7ff;color:#3730a3;font-weight:800;font-size:12px;padding:7px;border-radius:10px;cursor:pointer}
+.ra-srch{width:100%;box-sizing:border-box;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:9px;padding:7px 10px;font-size:14px}
+.ra-pr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:7px 4px;border-bottom:1px solid #f1f5f9;align-items:center}.ra-pr.cl{cursor:pointer}.ra-pr.cl:hover,.ra-pr.sel{background:#f5f7ff}.ra-pr .a{font-size:12.5px;font-weight:800;word-break:break-all}.ra-pr .a span{color:#64748b;font-weight:700}.ra-pr .n{font-size:14px;font-weight:800;text-align:right;white-space:nowrap}.ra-pr .n span{font-size:11px}.ra-pr .m{font-size:10.5px;color:#64748b;grid-column:1/-1}.ra-pr .bar{grid-column:1/-1;height:5px;background:#f1f5f9;border-radius:99px;overflow:hidden}.ra-pr .bar i{display:block;height:100%;background:linear-gradient(90deg,#fda4af,#e11d48);border-radius:99px}
+.ra-fl{display:flex;align-items:center;gap:8px;background:#eef2ff;border:1px solid #c7d2fe;color:#3730a3;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:800;margin-bottom:6px}.ra-fl button{margin-left:auto;border:0;background:#fff;border-radius:999px;padding:3px 10px;font-weight:800;color:#3730a3;cursor:pointer;font-size:11px}
+.ra-lg{width:100%;border-collapse:collapse;font-size:12px}.ra-lg td{padding:7px 6px;border-bottom:1px solid #f1f5f9;vertical-align:top}.ra-lg .dt{white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;width:74px}.ra-lg .dt small{display:block;font-weight:600;font-size:10px;color:#64748b}.ra-lg .dt small.we{color:#e11d48}.ra-lg .pn{font-weight:800;word-break:break-all}.ra-lg .pn small{display:block;font-weight:600;color:#64748b;font-size:11px}.ra-lg .pn .ra-op{margin-top:3px;white-space:nowrap}.ra-lg .q{text-align:right;white-space:nowrap;color:#64748b;width:60px}
+.ra-op{display:inline-block;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:999px;background:#e0e7ff;color:#3730a3}.ra-op.ab{background:#fce7f3;color:#9d174d}
+.ra-note{font-size:10.5px;color:#64748b;margin-top:14px;line-height:1.6}
+@media(max-width:800px){.ra-card{padding:12px}.ra-kp{grid-template-columns:1fr;gap:6px}.ra-k{padding:8px 10px}.ra-k b{font-size:20px}.ra-grid{grid-template-columns:1fr}.ra-say>div{grid-template-columns:68px 1fr}.ra-sec h4 .ra-seg{margin-left:0;width:100%}.ra-sec h4 .ra-seg button{flex:1}
+.ra-rh{display:none}.ra-r{grid-template-columns:repeat(3,minmax(0,1fr))}.ra-r .ra-n{grid-column:1/-1}.ra-c{align-items:flex-start}.ra-c i{display:block}.ra-chg{font-size:10.5px;padding:2px 6px}}
+@media print{.ra-card{box-shadow:none;border:1px solid #cbd5e1;break-inside:auto}.ra-seg,.ra-fc,.ra-ctl,.ra-exb,.ra-srch,.ra-more,.ra-arch,.ra-fl button{display:none!important}.ra-tw.ex,.ra-pl.ex{max-height:none;overflow:visible;border:0;padding:0}.ra-r,.ra-pr,.ra-lg tr{break-inside:avoid;page-break-inside:avoid}.ra-grid{grid-template-columns:1fr 1fr;gap:10px 14px}.ra-r{padding:3px 2px;gap:3px 5px}.ra-n{font-size:8px}.ra-n small{font-size:6.5px}.ra-c b{font-size:8px}.ra-c b .big{font-size:9px}.ra-c em{font-size:6.5px}.ra-chg{font-size:7px;padding:1px 4px}.ra-say{font-size:8.5px;padding:5px 8px}.ra-k b{font-size:14px}.ra-k .ln{font-size:7.5px}.ra-sec h4{font-size:9px}.ra-lg{font-size:7.5px}.ra-note,.ra-ref{font-size:6.5px}.ra-pr .a{font-size:8px}.ra-pr .m{font-size:6.5px}.ra-card{padding:6px 8px;margin:0}.ra-hd>b{font-size:10px}.ra-per{font-size:7px;padding:2px 7px}.ra-per small{font-size:6px}.ra-kp{grid-template-columns:repeat(3,1fr);gap:4px}.ra-k{padding:4px 6px}.ra-k i{font-size:6px}.ra-k b.s{font-size:10px}.ra-k .ln em{font-size:6px}.ra-lb{font-size:6px}.ra-say>div{grid-template-columns:44px 1fr;gap:4px}.ra-say{gap:2px;margin:6px 0}.ra-dim{font-size:6.5px}.ra-rc{font-size:7px;margin-top:5px}.ra-rc .t{font-size:6.5px}.ra-ev{padding:1px 6px}.ra-ev em{font-size:6px}.ra-detail{margin-top:6px;padding-top:6px}.ra-rh{display:grid;font-size:6px}.ra-r{grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr))}.ra-r .ra-n{grid-column:auto}.ra-c{align-items:flex-end}.ra-c i{display:none}.ra-grid{gap:8px 12px;margin-top:6px}.ra-pr{padding:3px 2px}.ra-pr .n{font-size:8px}.ra-lg td{padding:2px 3px}.ra-ref{padding:2px 6px;margin-bottom:4px}.ra-op{font-size:6px}.ra-sec h4{font-size:7.5px;margin-bottom:3px}.ra-cnt{font-size:6px}.ra-say{font-size:7.5px}.ra-k b{font-size:12px}.ra-k b.s{font-size:9px}.ra-k .ln{font-size:6.5px}.ra-lg td{font-size:6.5px!important}.ra-lg .dt small,.ra-lg .pn small{font-size:5.5px!important}.ra-lg .q{font-size:6px!important}.ra-sec h4 .ra-seg{display:none}.ra-sec.cmp,.ra-sec.ev,.ra-rc,.ra-note{display:none!important}.ra-card{padding:4px 6px;border-radius:3px}.ra-say{margin:3px 0;padding:3px 6px}.ra-kp{margin:0}.ra-detail{margin-top:3px;padding-top:3px}.ra-grid{margin-top:3px;gap:5px 10px}.ra-r{padding:2px 2px}.ra-pr{padding:2px 2px}.ra-hd{gap:5px}}`;
+  document.head.appendChild(st);
+  try{const sc='#'+AD.box+' ',sh=st.sheet;
+    const conv=rs=>{let o='';for(const r of rs){if(r.cssRules&&r.media){o+='@media '+r.media.mediaText+'{'+conv(r.cssRules)+'}'}else if(r.selectorText){o+=r.selectorText.split(',').map(x=>sc+x.trim()).join(',')+'{'+r.style.cssText+'}'}}return o};
+    st.textContent=conv(sh.cssRules)+sc+'.ra-chg{width:auto}'}catch(e){console.warn('ra css',e)}
+})();
+
+/* ===== 塗着率サマリー（塗着率ログ上部。既定は全件） ===== */
+let tkScope='all';
+function setTkScope(v){tkScope=v;renderTkSummary()}
+function renderTkSummary(){
+  const box=$('tk-sum');if(!box)return;
+  const r=lastView&&lastView.r?lastView.r:PERIODS[period].range();
+  const rs=tochaku.filter(x=>x&&(x._d||(x._d=tochakuDateValue(x)))&&(tkScope==='all'||inRange(x._d,r))).filter(x=>{const v=tochakuRateValue(x);return v!==null&&v>=0&&v<=100&&x.rate!==''&&x.rate!==null});
+  const sg=`<div class="sg"><button type="button" class="${tkScope==='all'?'on':''}" onclick="setTkScope('all')">全件</button><button type="button" class="${tkScope==='period'?'on':''}" onclick="setTkScope('period')">表示期間と同じ</button></div>`;
+  const head=`<div class="tk-sh">🎯 塗着率サマリー <span style="font-weight:600;color:#64748b">${tkScope==='all'?'読み込み済みの全測定':esc(PERIODS[period].label)+'の測定'}</span>${sg}</div>`;
+  if(!rs.length){box.innerHTML=head+'<div class="tk-em">対象の塗着率測定がありません。</div>';return}
+  let sum=0,wS=0,wW=0,mx=-1,mn=101,last='';
+  for(const x of rs){const v=Number(x.rate);sum+=v;const w=Number(x.used_paint_kg)||0;if(w>0){wS+=v*w;wW+=w}if(v>mx)mx=v;if(v<mn)mn=v;if(!last||x._d>last)last=x._d}
+  const ago=Math.round((pd(today())-pd(last))/86400000);
+  box.innerHTML=head+`<div class="tk-g"><div class="tk-t"><i>平均塗着率（単純平均）</i><b>${(sum/rs.length).toFixed(1)}<span>%</span></b><small>${rs.length.toLocaleString()}件の測定</small></div><div class="tk-t"><i>使用量加重平均</i><b>${wW?(wS/wW).toFixed(1):'—'}<span>${wW?'%':''}</span></b><small>使った塗料が多い測定ほど重く</small></div><div class="tk-t"><i>最高 / 最低</i><b class="s">${mx.toFixed(1)}% / ${mn.toFixed(1)}%</b><small>ばらつき ${(mx-mn).toFixed(1)}pt</small></div><div class="tk-t"><i>最後の測定</i><b class="s">${+last.slice(5,7)}/${+last.slice(8,10)}</b><small>${ago<=0?'今日':ago+'日前'}</small></div></div>`;
+}
+const _renderBase=render;
+render=function(){_renderBase();try{renderTkSummary()}catch(e){console.warn('tk',e)}try{window.renderRepaintAnalysis&&window.renderRepaintAnalysis()}catch(e){console.warn('ra',e)}};
+window.addEventListener('beforeprint',()=>{try{RA_printExpand(1)}catch(e){}});
+window.addEventListener('afterprint',()=>{try{RA_printExpand(0)}catch(e){}});
+
+
+/* ===== 用紙サイズ（印刷） ===== */
+const PAPERS={a4p:['A4 portrait',210,297],a4l:['A4 landscape',297,210],a3p:['A3 portrait',297,420],a3l:['A3 landscape',420,297],b5p:['B5 portrait',182,257],b4p:['B4 portrait',257,364],b4l:['B4 landscape',364,257],lp:['letter portrait',215.9,279.4]};
+function setPaper(k){
+  if(!PAPERS[k]&&k!=='auto')k='a4p';
+  let st=document.getElementById('paper-style');if(!st){st=document.createElement('style');st.id='paper-style';document.head.appendChild(st)}
+  const root=document.documentElement;
+  if(k==='auto'){st.textContent='@page{margin:7mm}';root.style.removeProperty('--pz')}
+  else{
+    const p=PAPERS[k],w=p[1],h=p[2],base=Math.min(w,h),z=(base-14)/196;
+    /* 基準は「A4縦の有効幅192mm」。縦長は幅、横長は短辺を基準に拡大縮小し、余白は9mm固定。 */
+    st.textContent='@page{size:'+p[0]+';margin:7mm}';
+    root.style.setProperty('--pz',(w>=h?Math.min(z*1.0,z):z).toFixed(4));
+  }
+  const sel=document.getElementById('paper-sel');if(sel&&sel.value!==k)sel.value=k;
+  try{localStorage.setItem('pv-paper',k)}catch(e){}
+}
+(function(){let k='a4p';try{k=localStorage.getItem('pv-paper')||'a4p'}catch(e){}setPaper(k)})();
+
+const _render2=render;
+render=function(){_render2();try{if(window.innerWidth<=700){const e=$('period-label');if(e)e.textContent=e.textContent.replace(/20\d\d-(\d\d)-(\d\d)/g,(m,a,b)=>(+a)+'/'+(+b)).replace('（未読み込み期間あり）','（未読込あり）').replace('（現在読み込み済みデータで集計）','')}}catch(e){}};
 
 readHash();syncUI();render();init();
 </script>
